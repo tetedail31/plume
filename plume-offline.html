@@ -1354,6 +1354,8 @@ function ttsAvailable() {
 let voicesCache = [];
 let currentUtter = null; // référence conservée : sinon Chrome collecte l'énoncé et ne joue rien
 let speechTimer = null;
+let diagLines = [];
+let diagTimer = null;
 
 function refreshVoices() {
   if (!ttsAvailable()) return voicesCache;
@@ -1363,6 +1365,34 @@ function refreshVoices() {
 if (ttsAvailable()) {
   refreshVoices();
   try { window.speechSynthesis.addEventListener("voiceschanged", refreshVoices); } catch {}
+}
+// iOS ne charge les voix qu'après un premier geste : on les rafraîchit au premier contact
+document.addEventListener("pointerdown", () => { refreshVoices(); renderDiag(); }, { once: true, passive: true });
+
+function diagLog(msg) {
+  diagLines.push(`${new Date().toLocaleTimeString("fr-FR")} · ${msg}`);
+  if (diagLines.length > 12) diagLines.shift();
+  renderDiag();
+}
+function diagStatic() {
+  const ua = navigator.userAgent || "";
+  const device = /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : "autre";
+  const browser = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) && !/Safari\//.test(ua) ? "Chrome" : /Chrome\//.test(ua) ? "Chrome (ou WebView)" : /Safari\//.test(ua) ? "Safari" : /Firefox\//.test(ua) ? "Firefox" : "navigateur";
+  const all = refreshVoices();
+  const fr = frenchVoices();
+  const def = all.find(v => v.default);
+  return [
+    `appareil : ${device} · ${browser}`,
+    `synthèse vocale : ${ttsAvailable() ? "disponible" : "ABSENTE dans cette vue"}`,
+    `voix : ${all.length} au total · ${fr.length} en français${fr.length ? " (" + fr.slice(0, 4).map(v => v.name + (v.localService ? "" : " [en ligne]")).join(", ") + ")" : ""}`,
+    `voix par défaut : ${def ? def.name + " [" + def.lang + "]" : "aucune"}`
+  ].join("\n");
+}
+function renderDiag() {
+  const el = $("#voiceDiag");
+  if (!el) return;
+  const lines = diagStatic() + "\n---\n" + (diagLines.length ? diagLines.join("\n") : "aucun essai encore");
+  el.textContent = lines;
 }
 function frenchVoices() {
   return refreshVoices().filter(v => /^fr([-_]|$)/i.test(v.lang || ""));
@@ -1388,31 +1418,82 @@ function showFallback(text, reason) {
 function speak(text, opts = {}) {
   if (!ttsAvailable()) { opts.onFail && opts.onFail("unsupported"); return false; }
   const synth = window.speechSynthesis;
-  const launch = () => {
+  // Deux essais : la voix française choisie, puis la voix par défaut du système (langue fr-FR imposée).
+  const frVoice = pickFrenchVoice();
+  const candidates = frVoice ? [frVoice, null] : [null];
+  let idx = 0;
+  let finished = false;
+
+  const attempt = () => {
+    const voice = candidates[idx];
+    let done = false;
+    const fail = reason => {
+      if (done) return;
+      done = true;
+      diagLog(`essai ${idx + 1} (${voice ? voice.name : "voix par défaut"}) : échec — ${reason}`);
+      if (idx + 1 < candidates.length) {
+        idx++;
+        try { synth.cancel(); } catch {}
+        setTimeout(attempt, 60);
+      } else if (!finished) {
+        finished = true;
+        opts.onFail && opts.onFail(reason);
+      }
+    };
     try {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "fr-FR";
+      u.lang = voice && voice.lang ? voice.lang : "fr-FR";
       u.rate = state.settings.slow ? 0.72 : 0.92;
       u.volume = 1;
-      const v = pickFrenchVoice();
-      if (v) { u.voice = v; u.lang = v.lang || "fr-FR"; }
+      if (voice) u.voice = voice;
       currentUtter = u;
       let started = false;
-      const guard = setTimeout(() => { if (!started) opts.onFail && opts.onFail("no-start"); }, 1800);
-      u.onstart = () => { started = true; clearTimeout(guard); opts.onStart && opts.onStart(); };
-      u.onend = () => { clearTimeout(guard); opts.onEnd && opts.onEnd(); };
-      u.onerror = e => { clearTimeout(guard); if (!started) opts.onFail && opts.onFail((e && e.error) || "error"); };
+      diagLog(`essai ${idx + 1} : ${voice ? voice.name + " [" + voice.lang + "]" : "voix par défaut"} · débit ${u.rate}`);
+      const guard = setTimeout(() => { if (!started) fail("aucun démarrage en 1,8 s"); }, 1800);
+      u.onstart = () => {
+        started = true; clearTimeout(guard);
+        diagLog(`essai ${idx + 1} : démarrage OK`);
+        opts.onStart && opts.onStart();
+      };
+      u.onend = () => {
+        clearTimeout(guard);
+        diagLog(`essai ${idx + 1} : fin de lecture`);
+        if (!finished) { finished = true; opts.onEnd && opts.onEnd(); }
+      };
+      u.onerror = e => {
+        clearTimeout(guard);
+        if (!started) fail((e && e.error) || "erreur inconnue");
+      };
       try { synth.resume(); } catch {}
       synth.speak(u);
-    } catch { opts.onFail && opts.onFail("exception"); }
+    } catch (err) {
+      diagLog("exception : " + (err && err.message ? err.message : err));
+      fail("exception");
+    }
   };
+
   if (synth.speaking || synth.pending) {
     try { synth.cancel(); } catch {}
-    setTimeout(launch, 80);
+    setTimeout(attempt, 80);
   } else {
-    launch();
+    attempt();
   }
   return true;
+}
+
+function beep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { diagLog("bip : WebAudio absent"); return; }
+    const ac = new AC();
+    if (ac.state === "suspended") ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = 660; g.gain.value = 0.15;
+    o.connect(g); g.connect(ac.destination);
+    o.start();
+    setTimeout(() => { try { o.stop(); ac.close(); } catch {} }, 280);
+    diagLog("bip joué : si tu ne l'entends pas, le son de l'appareil est coupé ou routé ailleurs");
+  } catch (e) { diagLog("bip impossible : " + (e && e.message ? e.message : e)); }
 }
 
 function renderResults() {
@@ -1539,7 +1620,9 @@ function renderProgress() {
       <p class="muted" id="voiceInfo" style="margin-top:4px">Vérification en cours…</p>
       <div class="btn-row">
         <button class="btn btn-small" id="testVoice">Tester la voix</button>
+        <button class="btn btn-small btn-ghost" id="testBeep">Tester le son (bip)</button>
       </div>
+      <div class="link-box" id="voiceDiag" style="margin-top:10px;white-space:pre-wrap" aria-live="polite"></div>
     </section>
 
     <section class="card">
@@ -1653,7 +1736,7 @@ function bindView() {
     const vi = $("#voiceInfo");
     const updVoice = () => {
       if (!vi) return;
-      if (!ttsAvailable()) { vi.textContent = "La synthèse vocale n'est pas disponible dans ce navigateur : les dictées s'affichent 8 secondes."; return; }
+      if (!ttsAvailable()) { vi.textContent = "La synthèse vocale n'est pas disponible dans cette vue. Ouvre la page dans Safari ou Chrome : en attendant, les dictées s'affichent 8 secondes."; return; }
       const fr = frenchVoices();
       const v = pickFrenchVoice();
       vi.textContent = fr.length
@@ -1661,12 +1744,21 @@ function bindView() {
         : "Aucune voix française détectée pour l'instant : elles peuvent se charger après un premier appui, ou il faut en installer une dans le système.";
     };
     updVoice();
-    if (ttsAvailable()) { try { window.speechSynthesis.addEventListener("voiceschanged", updVoice); } catch {} }
+    renderDiag();
+    if (ttsAvailable()) { try { window.speechSynthesis.addEventListener("voiceschanged", () => { updVoice(); renderDiag(); }); } catch {} }
     const tv = $("#testVoice");
     if (tv) tv.onclick = () => {
-      const ok = speak("La dictée sera lue par cette voix.", { onFail: () => { toast("Aucune voix disponible sur cet appareil : la phrase s'afficherait à l'écran."); updVoice(); } });
-      if (!ok) { toast("Synthèse vocale indisponible dans ce navigateur."); updVoice(); }
+      diagLines = [];
+      renderDiag();
+      const ok = speak("La dictée sera lue par cette voix. Si tu entends cette phrase, tout fonctionne.", {
+        onStart: () => { toast("Lecture lancée."); updVoice(); },
+        onEnd: () => { updVoice(); },
+        onFail: () => { toast("Aucune voix disponible sur cet appareil : la phrase s'afficherait à l'écran."); updVoice(); renderDiag(); }
+      });
+      if (!ok) { toast("Synthèse vocale indisponible dans cette vue : ouvre la page dans Safari ou Chrome."); updVoice(); renderDiag(); }
     };
+    const tb = $("#testBeep");
+    if (tb) tb.onclick = () => { beep(); renderDiag(); };
     const rs = $("#resetBtn");
     if (rs) rs.onclick = () => {
       if (!confirm("Effacer toute la progression (série, XP, règles) ?")) return;
