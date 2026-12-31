@@ -1,0 +1,1669 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plume — 5 minutes d'orthographe par jour</title>
+<meta name="description" content="Plume : des exercices courts d'orthographe, de grammaire et de vocabulaire, des dictées lues à voix haute, des fiches de règles et une révision espacée de tes erreurs. Tout reste sur ton appareil.">
+<meta name="theme-color" content="#f7f2e8">
+
+
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root {
+  --paper: #f7f2e8;
+  --paper2: #fffdf7;
+  --ink: #1d2433;
+  --navy: #232b45;
+  --muted: #6b6f7a;
+  --line: #e3dac8;
+  --accent: #d9553c;
+  --accent-soft: #fbe9e3;
+  --good: #1f7a6a;
+  --good-soft: #e3f2ee;
+  --bad: #b8382a;
+  --bad-soft: #fbe5e1;
+  --gold: #b9862a;
+  --radius: 18px;
+  --shadow: 0 1px 0 rgba(29, 36, 51, .04), 0 8px 24px -18px rgba(29, 36, 51, .35);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  padding-bottom: 88px;
+}
+button { font-family: inherit; font-size: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: -.01em; }
+p { margin: 0; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--navy); color: #fff; padding: 8px 12px; z-index: 99; }
+.skip:focus { left: 8px; top: 8px; }
+:focus-visible { outline: 3px solid #e6a53a; outline-offset: 2px; }
+
+/* Header */
+#top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px; padding-top: max(12px, env(safe-area-inset-top));
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
+.brand-name { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
+.top-right { display: flex; gap: 8px; align-items: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px; border-radius: 999px; font-size: .85rem; font-weight: 600;
+  background: var(--accent-soft); color: var(--bad);
+}
+.pill-soft { background: var(--paper2); color: var(--ink); border: 1px solid var(--line); }
+
+main { max-width: 560px; margin: 0 auto; padding: 16px 16px 24px; }
+.view { display: flex; flex-direction: column; gap: 14px; }
+.card {
+  background: var(--paper2); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+}
+.card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+.muted { color: var(--muted); font-size: .9rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; font-weight: 700; color: var(--muted); }
+.hero { background: var(--navy); color: #f6f1e6; border: none; }
+.hero .eyebrow { color: #c6cbe0; }
+.hero h1 { font-size: 1.7rem; margin: 4px 0 6px; }
+.hero p { color: #d5d8e6; font-size: .95rem; }
+.hero .btn-primary { background: var(--accent); color: #fff; margin-top: 14px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 12px 18px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--paper2); font-weight: 600; font-size: 1rem; text-decoration: none;
+}
+.btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-ghost { background: transparent; }
+.btn-block { width: 100%; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.btn-small { min-height: 38px; padding: 7px 12px; font-size: .88rem; border-radius: 11px; }
+
+/* Week strip */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+.day { text-align: center; font-size: .72rem; color: var(--muted); }
+.day .dot {
+  margin: 4px auto 0; width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 600; color: var(--muted); background: var(--paper);
+}
+.day.done .dot { background: var(--good); border-color: var(--good); color: #fff; }
+.day.today .dot { border-color: var(--accent); color: var(--accent); font-weight: 800; }
+.day.today.done .dot { color: #fff; }
+.day .num { display: block; margin-top: 2px; font-size: .66rem; color: var(--muted); }
+
+/* Level bar */
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.bar > i { display: block; height: 100%; background: var(--gold); border-radius: 999px; }
+.level-row { display: flex; justify-content: space-between; align-items: baseline; }
+
+/* Rule list */
+.search {
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--paper2); font-size: 1rem; font-family: inherit; color: var(--ink);
+}
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--paper2); font-size: .85rem; font-weight: 600; color: var(--muted);
+}
+.chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.rule-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; text-align: left; padding: 13px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--paper2);
+}
+.rule-item strong { display: block; font-family: var(--serif); font-size: 1.02rem; font-weight: 600; }
+.rule-item .cat { font-size: .75rem; color: var(--muted); }
+.badge { font-size: .7rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.b-new { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.b-seen { background: #fdf1d8; color: #7a5a12; }
+.b-due { background: var(--bad-soft); color: var(--bad); }
+.b-mastered { background: var(--good-soft); color: var(--good); }
+
+/* Session */
+.session-head { display: flex; align-items: center; gap: 12px; }
+.seg-bar { display: flex; gap: 4px; flex: 1; }
+.seg { height: 7px; flex: 1; border-radius: 999px; background: var(--line); }
+.seg.done { background: var(--good); }
+.seg.bad { background: var(--bad); }
+.seg.now { background: var(--gold); }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--paper2); display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; line-height: 1; flex: 0 0 auto;
+}
+.question-text { font-family: var(--serif); font-size: 1.45rem; line-height: 1.35; margin: 4px 0 2px; }
+.question-text .blank {
+  display: inline-block; min-width: 64px; border-bottom: 2px dashed var(--accent);
+  vertical-align: baseline; height: 1.1em;
+}
+.choices { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.choice {
+  text-align: left; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--paper2); font-size: 1rem; font-weight: 500; line-height: 1.35;
+}
+.choice:hover:not([disabled]) { border-color: var(--navy); }
+.choice.good { border-color: var(--good); background: var(--good-soft); color: #14574b; font-weight: 700; }
+.choice.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.word {
+  padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--paper2); font-size: 1.02rem;
+}
+.word.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+.word.fix { border-color: var(--good); background: var(--good-soft); color: var(--good); font-weight: 700; text-decoration: none; }
+.dictee-box textarea {
+  width: 100%; min-height: 92px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line);
+  font-family: inherit; font-size: 1.05rem; line-height: 1.5; background: var(--paper2); color: var(--ink); margin-top: 10px;
+}
+.speaker {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 14px;
+  border: 1.5px solid var(--navy); background: var(--paper2); font-weight: 600;
+}
+.fallback-line {
+  margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #fdf1d8;
+  font-family: var(--serif); font-size: 1.1rem; color: #5b4310;
+}
+.diff { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.diff span { padding: 4px 7px; border-radius: 7px; font-size: .95rem; }
+.d-ok { background: var(--good-soft); color: #14574b; }
+.d-bad { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+.d-miss { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
+.feedback { margin-top: 16px; border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--line); background: var(--paper2); }
+.feedback.good { border-color: var(--good); }
+.feedback.bad { border-color: var(--bad); }
+.fb-title { font-weight: 800; font-size: .95rem; }
+.fb-title.good { color: var(--good); }
+.fb-title.bad { color: var(--bad); }
+.fb-answer { margin: 6px 0; font-size: .95rem; }
+.rule-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.rule-box h3 { font-size: 1.05rem; margin-bottom: 4px; }
+.rule-box .test { font-weight: 600; color: var(--navy); font-size: .95rem; }
+.rule-box .why { margin-top: 6px; font-size: .92rem; color: #3a4152; }
+.rule-box ul { margin: 8px 0 0; padding-left: 18px; font-size: .92rem; }
+.rule-box li { margin-bottom: 2px; }
+.piege { margin-top: 8px; font-size: .88rem; color: #7a5a12; background: #fdf1d8; padding: 8px 10px; border-radius: 10px; }
+
+/* Results */
+.score-big { font-family: var(--serif); font-size: 3.2rem; line-height: 1; }
+.score-row { display: flex; align-items: baseline; gap: 10px; }
+
+/* Defi */
+.link-box {
+  margin-top: 10px; padding: 11px 12px; border-radius: 12px; background: var(--paper);
+  border: 1px dashed var(--line); font-size: .82rem; word-break: break-all; font-family: ui-monospace, Menlo, monospace;
+}
+.code-input {
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--paper2); font-size: 1.1rem; letter-spacing: .1em; text-transform: uppercase; font-family: inherit;
+}
+
+/* Progress */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--paper2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.stat b { display: block; font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+.cat-row { margin-top: 10px; }
+.cat-row .bar { height: 7px; margin-top: 4px; }
+.cat-row .bar > i { background: var(--good); }
+.hist { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 110px; margin-top: 12px; }
+.hist .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.hist .hbar { width: 100%; max-width: 30px; background: var(--accent); border-radius: 6px 6px 2px 2px; min-height: 3px; }
+.hist .hlabel { font-size: .68rem; color: var(--muted); }
+
+/* Nav */
+#nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--paper2); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 4px 9px; border: none; background: none; color: var(--muted);
+  font-size: .72rem; font-weight: 600; min-height: 58px;
+}
+.tab svg { width: 22px; height: 22px; }
+.tab.active { color: var(--accent); }
+
+/* Modal */
+#modalRoot { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+#modalRoot[hidden] { display: none; }
+.modal-back { position: absolute; inset: 0; background: rgba(29, 36, 51, .45); }
+.modal {
+  position: relative; width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+  background: var(--paper2); border-radius: 22px 22px 0 0; padding: 20px 18px 28px;
+  box-shadow: 0 -10px 40px -20px rgba(0, 0, 0, .5);
+}
+.modal-x {
+  position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--paper); font-size: 1.3rem; line-height: 1;
+}
+.modal h2 { font-size: 1.35rem; padding-right: 40px; }
+@media (min-width: 640px) {
+  #modalRoot { align-items: center; }
+  .modal { border-radius: 22px; }
+}
+
+#toast {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px);
+  background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px;
+  font-size: .9rem; opacity: 0; pointer-events: none; transition: .2s; z-index: 60; max-width: 90vw;
+}
+#toast.show { opacity: 1; transform: translateX(-50%); }
+.isEmpty { text-align: center; color: var(--muted); padding: 18px; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header id="top">
+  <a class="brand" href="./" aria-label="Plume, accueil">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M27 4C16 4 7 10 6 21c0 0 0 2 1 3 1-7 5-11 10-13-4 3-7 7-8 13 2 1 4 1 6 0 9-3 13-11 12-20Z" fill="#d9553c"/><path d="M7 28c1-4 3-8 6-11" stroke="#232b45" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <span class="brand-name">Plume</span>
+  </a>
+  <div class="top-right">
+    <span id="streakPill" class="pill" title="Série de jours"></span>
+    <span id="xpPill" class="pill pill-soft" title="Points d'expérience"></span>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<nav id="nav" aria-label="Navigation principale">
+  <button data-tab="home" class="tab active" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Aujourd'hui</span>
+  </button>
+  <button data-tab="rules" class="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>Règles</span>
+  </button>
+  <button data-tab="defi" class="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v5a5 5 0 0 0 10 0V4M4 4h6M14 4h6M12 14v3M8 20h8M9 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Défi</span>
+  </button>
+  <button data-tab="progress" class="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>Progrès</span>
+  </button>
+</nav>
+
+<div id="modalRoot" hidden>
+  <div class="modal-back" data-close-modal></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" data-close-modal aria-label="Fermer">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+// --- core.js ---
+// Logique pure de Plume : aucun accès au DOM ni au stockage.
+const INTERVALS = [0, 1, 3, 7, 14, 30]; // jours avant la prochaine révision, par boîte (0..5)
+const MASTERED_BOX = 4;
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function todayStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function addDays(iso, n) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + n);
+  return todayStr(dt);
+}
+function daysBetween(a, b) {
+  const pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+  const ta = Date.UTC(pa[0], pa[1] - 1, pa[2]);
+  const tb = Date.UTC(pb[0], pb[1] - 1, pb[2]);
+  return Math.round((tb - ta) / 86400000);
+}
+
+// --- Texte et dictée -------------------------------------------------------
+function normalizeText(s) {
+  return s
+    .normalize("NFC")
+    .replace(/[’‘`´]/g, "'")
+    .replace(/œ/g, "oe").replace(/Œ/g, "OE")
+    .replace(/[«»"“”]/g, " ")
+    .replace(/[.,;:!?…()-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+function tokenize(s) {
+  const n = normalizeText(s);
+  return n ? n.split(" ") : [];
+}
+
+// Alignement mot à mot (distance d'édition) : un mot mal orthographié = une différence.
+function diffWords(input, target) {
+  const a = tokenize(input), b = tokenize(target);
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = 0; i <= n; i++) dp[i][0] = i;
+  for (let j = 0; j <= m; j++) dp[0][j] = j;
+  for (let i = 1; i <= n; i++)
+    for (let j = 1; j <= m; j++)
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]);
+  const ops = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
+      ops.push({ t: "ok", got: a[i - 1], exp: b[j - 1] }); i--; j--;
+    } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+      ops.push({ t: "sub", got: a[i - 1], exp: b[j - 1] }); i--; j--;
+    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+      ops.push({ t: "extra", got: a[i - 1], exp: null }); i--;
+    } else {
+      ops.push({ t: "missing", got: null, exp: b[j - 1] }); j--;
+    }
+  }
+  ops.reverse();
+  const errors = ops.filter(o => o.t !== "ok").length;
+  return { ok: errors === 0, total: b.length, errors, ops };
+}
+
+// --- Choix mélangés de façon reproductible --------------------------------
+function presentQuestion(q, rng) {
+  if (q.type !== "qcm") return { ...q, choices: q.choices ? q.choices.slice() : undefined, answer: q.answer };
+  const order = shuffle(q.choices.map((_, i) => i), rng);
+  return {
+    ...q,
+    choices: order.map(i => q.choices[i]),
+    answer: order.indexOf(q.answer)
+  };
+}
+
+// --- Planification espacée -------------------------------------------------
+function emptyRuleState() { return { box: 0, due: null, seen: 0, ok: 0, ko: 0 }; }
+function ruleState(state, ruleId) {
+  return state.rules[ruleId] || emptyRuleState();
+}
+function applyRuleResult(prev, correct, today) {
+  const r = { ...emptyRuleState(), ...prev };
+  r.seen += 1;
+  if (correct) {
+    r.ok += 1;
+    r.box = Math.min(r.box + 1, 5);
+    r.due = addDays(today, INTERVALS[r.box]);
+  } else {
+    r.ko += 1;
+    r.box = 0;
+    r.due = today;
+  }
+  return r;
+}
+function applyAnswer(state, question, correct, today) {
+  const next = {
+    ...state,
+    rules: { ...state.rules, [question.rule]: applyRuleResult(state.rules[question.rule], correct, today) },
+    recent: [...(state.recent || []), question.id].slice(-24),
+    xp: (state.xp || 0) + (correct ? 10 : 0),
+    days: { ...state.days },
+    streak: state.streak || 0,
+    lastDay: state.lastDay || null
+  };
+  const day = next.days[today] || { n: 0, ok: 0 };
+  next.days[today] = { n: day.n + 1, ok: day.ok + (correct ? 1 : 0) };
+  if (next.lastDay !== today) {
+    if (next.lastDay && daysBetween(next.lastDay, today) === 1) next.streak += 1;
+    else next.streak = 1;
+    next.lastDay = today;
+  }
+  return next;
+}
+function levelOf(xp) {
+  return Math.floor(Math.sqrt((xp || 0) / 50)) + 1;
+}
+function xpForLevel(level) {
+  return 50 * Math.pow(level - 1, 2);
+}
+
+// --- Construction d'une séance --------------------------------------------
+function dueRuleIds(state, rules, today) {
+  return rules
+    .filter(r => {
+      const st = state.rules[r.id];
+      return st && st.seen > 0 && st.due && st.due <= today;
+    })
+    .map(r => r.id);
+}
+function newRuleIds(state, rules) {
+  return rules.filter(r => !(state.rules[r.id] && state.rules[r.id].seen > 0)).map(r => r.id);
+}
+
+function pickQuestionForRule(ruleId, questions, used, recent, rng) {
+  const pool = questions.filter(q => q.rule === ruleId && !used.has(q.id));
+  if (!pool.length) return null;
+  const fresh = pool.filter(q => !recent.includes(q.id));
+  const list = fresh.length ? fresh : pool;
+  return list[Math.floor(rng() * list.length)];
+}
+
+// Mélange les types dans une séance de 10 : révisions dues d'abord, puis règles nouvelles,
+// puis complément avec les règles les moins vues.
+function buildSession(state, rules, questions, today, opts = {}) {
+  const count = opts.count || 10;
+  const rng = opts.rng || Math.random;
+  const recent = state.recent || [];
+  const used = new Set();
+  const pickedRules = [];
+
+  const due = dueRuleIds(state, rules, today).sort((a, b) => {
+    const sa = state.rules[a] || emptyRuleState(), sb = state.rules[b] || emptyRuleState();
+    return (sa.due || "").localeCompare(sb.due || "") || (sb.ko - sa.ko);
+  });
+  const fresh = newRuleIds(state, rules);
+
+  // au plus 6 révisions dues ; il reste ensuite au moins 4 places pour des règles nouvelles
+  for (const r of due.slice(0, Math.min(6, count))) pickedRules.push(r);
+  const maxNew = pickedRules.length ? Math.min(4, count - pickedRules.length) : count;
+  for (const r of fresh.slice(0, maxNew)) pickedRules.push(r);
+  // complément : règles déjà vues, les moins maîtrisées d'abord
+  if (pickedRules.length < count) {
+    const rest = rules
+      .map(r => r.id)
+      .filter(id => !pickedRules.includes(id))
+      .sort((a, b) => (ruleState(state, a).box - ruleState(state, b).box) || (ruleState(state, b).ko - ruleState(state, a).ko));
+    for (const id of rest) {
+      if (pickedRules.length >= count) break;
+      pickedRules.push(id);
+    }
+  }
+  // dernière boucle si le pool de règles est plus petit que count (impossible ici, mais sûr)
+  let idx = 0;
+  const out = [];
+  while (out.length < count) {
+    const ruleId = pickedRules[idx % pickedRules.length] || rules[idx % rules.length].id;
+    idx++;
+    let qq = pickQuestionForRule(ruleId, questions, used, recent, rng);
+    if (!qq) {
+      const others = questions.filter(q => !used.has(q.id));
+      if (!others.length) break;
+      qq = others[Math.floor(rng() * others.length)];
+    }
+    used.add(qq.id);
+    out.push(qq.id);
+    if (idx > count * 6) break;
+  }
+  // variété des types : au moins un clic et une dictée dès que la séance fait 6 questions ou plus
+  if (count >= 6) {
+    for (const type of ["clic", "dictee"]) {
+      const has = out.some(id => questions.find(q => q.id === id).type === type);
+      if (has) continue;
+      const cand = questions.find(q => q.type === type && !used.has(q.id));
+      if (!cand) continue;
+      // remplace une question dont la règle est déjà représentée, sinon la dernière question
+      const counts = {};
+      for (const id of out) { const r = questions.find(q => q.id === id).rule; counts[r] = (counts[r] || 0) + 1; }
+      let slot = out.findIndex(id => counts[questions.find(q => q.id === id).rule] > 1 && questions.find(q => q.id === id).type === "qcm");
+      if (slot < 0) slot = out.length - 1;
+      used.delete(out[slot]);
+      out[slot] = cand.id;
+      used.add(cand.id);
+    }
+  }
+  return out;
+}
+
+// --- Défi partagé : tirage déterministe -----------------------------------
+function encodeSeed(n) {
+  const BASE = 36 ** 6;
+  return ((n >>> 0) % BASE).toString(36).toUpperCase().padStart(6, "0");
+}
+function decodeSeed(s) {
+  const clean = String(s || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (clean.length < 4 || clean.length > 8) return null;
+  const n = parseInt(clean, 36);
+  return Number.isFinite(n) ? (n >>> 0) : null;
+}
+function newSeed() {
+  return encodeSeed(Math.floor(Math.random() * 0xffffffff));
+}
+function challengeQuestions(seedStr, questions, count = 8) {
+  const n = decodeSeed(seedStr);
+  if (n === null) return [];
+  const rng = mulberry32(hashStr("defi:" + n));
+  const typeOrder = ["qcm", "clic", "dictee"];
+  const out = [];
+  const used = new Set();
+  // deux questions de chaque type au minimum, puis complément au hasard
+  const plan = [];
+  for (let round = 0; round < 3; round++) for (const t of typeOrder) plan.push(t);
+  for (const t of plan) {
+    if (out.length >= count) break;
+    const pool = questions.filter(q => q.type === t && !used.has(q.id));
+    if (!pool.length) continue;
+    const qq = pool[Math.floor(rng() * pool.length)];
+    used.add(qq.id); out.push(qq.id);
+  }
+  while (out.length < count) {
+    const pool = questions.filter(q => !used.has(q.id));
+    if (!pool.length) break;
+    const qq = pool[Math.floor(rng() * pool.length)];
+    used.add(qq.id); out.push(qq.id);
+  }
+  return out;
+}
+
+// --- Statistiques -----------------------------------------------------------
+function categoryStats(state, rules, cats) {
+  const out = {};
+  for (const c of cats) out[c] = { ok: 0, ko: 0, total: 0, mastered: 0, rules: 0 };
+  for (const r of rules) {
+    const st = ruleState(state, r.id);
+    if (!out[r.cat]) out[r.cat] = { ok: 0, ko: 0, total: 0, mastered: 0, rules: 0 };
+    const o = out[r.cat];
+    o.rules += 1;
+    if (st.seen > 0) {
+      o.ok += st.ok; o.ko += st.ko; o.total += st.ok + st.ko;
+      if (st.box >= MASTERED_BOX) o.mastered += 1;
+    }
+  }
+  return out;
+}
+function overallStats(state, rules) {
+  let seenRules = 0, mastered = 0, due = 0, ok = 0, ko = 0;
+  const today = todayStr();
+  for (const r of rules) {
+    const st = state.rules[r.id];
+    if (!st || st.seen === 0) continue;
+    seenRules += 1; ok += st.ok; ko += st.ko;
+    if (st.box >= MASTERED_BOX) mastered += 1;
+    if (st.due && st.due <= today) due += 1;
+  }
+  return { seenRules, mastered, due, ok, ko, total: rules.length, accuracy: ok + ko ? Math.round(100 * ok / (ok + ko)) : null };
+}
+function weekDays(today) {
+  // lundi → dimanche de la semaine ISO courante
+  const [y, m, d] = today.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  const dow = (dt.getDay() + 6) % 7;
+  const monday = addDays(today, -dow);
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+function bestStreak(days) {
+  const keys = Object.keys(days).filter(k => days[k].n > 0).sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of keys) {
+    if (prev && daysBetween(prev, k) === 1) run += 1; else run = 1;
+    if (run > best) best = run;
+    prev = k;
+  }
+  return best;
+}
+
+// --- data.js ---
+// Contenu original de Plume — règles et exercices rédigés pour cette application.
+// Aucun texte, visuel ou élément de marque n'est repris d'une application existante.
+const CATS = ["Accords", "Conjugaison", "Homophones", "Orthographe", "Lexique", "Syntaxe"];
+const RULES = [
+  {
+    id: "pp-etre", cat: "Accords", title: "Participe passé avec être",
+    test: "Avec être, le participe passé s'accorde avec le sujet : demandez « qui est-ce qui ? ».",
+    why: "Le participe passé se comporte comme un adjectif attribué au sujet.",
+    examples: ["Elles sont parties tôt.", "Il est resté debout."],
+    piege: "On oublie le -s ou le -e quand le sujet est loin du verbe."
+  },
+  {
+    id: "pp-avoir", cat: "Accords", title: "Participe passé avec avoir",
+    test: "Avec avoir, pas d'accord avec le sujet ; l'accord ne se fait que si le complément d'objet direct est placé avant le verbe.",
+    why: "Le participe reste invariable sauf si le COD précède : « les lettres que j'ai écrites » (que = lettres).",
+    examples: ["Elles ont mangé leur soupe.", "Les lettres que j'ai écrites sont parties."],
+    piege: "Accorder avec le sujet dès qu'on voit « avoir » est l'erreur la plus fréquente."
+  },
+  {
+    id: "pp-pronominal", cat: "Accords", title: "Participe passé des verbes pronominaux",
+    test: "Si le « se » est le COD, le participe s'accorde avec le sujet (« elle s'est lavée »). S'il y a un COD après le verbe (« elle s'est lavé les mains »), ou dans une expression figée (« elle s'est rendu compte »), il reste invariable.",
+    why: "On applique la règle du participe passé avec avoir : le pronom réfléchi tient la place du COD, et l'accord ne se fait que si ce COD précède.",
+    examples: ["Elle s'est levée tôt.", "Elle s'est lavé les mains.", "Ils se sont rendu compte de l'erreur."],
+    piege: "« Se rendre compte » ne s'accorde jamais : rendu, jamais rendue ni rendus."
+  },
+  {
+    id: "sujet-verbe", cat: "Accords", title: "Accord sujet-verbe",
+    test: "Trouvez le vrai sujet, même s'il est loin ou placé après le verbe : « la liste des courses est ».",
+    why: "Le verbe s'accorde avec son sujet, pas avec le nom qui le précède. Avec « la plupart des », « beaucoup de », le pluriel est admis et souvent préféré.",
+    examples: ["La liste des courses est sur la table.", "La plupart des invités sont arrivés."],
+    piege: "Le nom juste avant le verbe n'est pas toujours le sujet."
+  },
+  {
+    id: "accord-adjectif", cat: "Accords", title: "Accord de l'adjectif qualificatif",
+    test: "L'adjectif s'accorde en genre et en nombre avec le nom qu'il qualifie : « une bourse supérieure ».",
+    why: "L'adjectif épithète se rattache au nom, pas au sens général de la phrase.",
+    examples: ["Une bourse supérieure à la moyenne.", "Des résultats excellents."],
+    piege: "On le laisse au masculin singulier quand le nom est loin."
+  },
+  {
+    id: "adj-couleur", cat: "Accords", title: "Adjectifs de couleur",
+    test: "Un adjectif de couleur venu d'un nom (marron, orange, cerise) ou composé (bleu pâle) reste invariable.",
+    why: "Les couleurs formées sur un nom sont des noms mis en apposition ; les couleurs composées s'écrivent sans accord.",
+    examples: ["Des chaussures marron.", "Des yeux bleu clair."],
+    piege: "Rose, mauve et fauve s'écrivent avec un -s au pluriel : ce sont des adjectifs, pas des noms."
+  },
+  {
+    id: "tout-accord", cat: "Accords", title: "« Tout » : déterminant ou adverbe",
+    test: "Devant un nom, « tout » s'accorde (tous les livres, toutes les règles). Devant un adjectif masculin ou un verbe, il est invariable (« tout étonné »).",
+    why: "Adverbe, il signifie « entièrement » et ne s'accorde pas ; déterminant, il forme le pluriel de « tout ».",
+    examples: ["Tous les documents sont signés.", "Il est tout étonné."],
+    piege: "Écrire « tout les élèves » pour « tous les élèves »."
+  },
+  {
+    id: "pp-irreguliers", cat: "Orthographe", title: "Participe passé : pris, mis, appris",
+    test: "Les participes passés en -is s'écrivent avec un -s : pris, mis, assis, appris, compris.",
+    why: "Le participe passé masculin singulier se termine par -s même quand on ne l'entend pas.",
+    examples: ["Ils ont pris le train.", "Elle a mis son manteau."],
+    piege: "Écrire « prix » ou « apris »."
+  },
+  {
+    id: "imparfait", cat: "Conjugaison", title: "Imparfait : -ais, -ait, -ions, -iez, -aient",
+    test: "Prenez « nous » au présent, gardez le radical, ajoutez la terminaison : nous étonnons → vous étonniez.",
+    why: "Les terminaisons de l'imparfait ne changent jamais ; le radical vient presque toujours du présent avec « nous ».",
+    examples: ["Vous criiez quand nous sommes arrivés.", "Vous étonniez tout le monde."],
+    piege: "Écrire « -iez » avec un -r final, ou « vous étonnez » (présent) à la place de l'imparfait."
+  },
+  {
+    id: "futur-conditionnel", cat: "Conjugaison", title: "Futur ou conditionnel",
+    test: "Futur : action certaine (« demain, je viendrai »). Conditionnel : hypothèse ou politesse (« si j'avais le temps, je viendrais »).",
+    why: "Le conditionnel a le même radical que le futur, avec un -s en plus à la première personne.",
+    examples: ["Demain, je serai là.", "Si j'étais toi, je partirais."],
+    piege: "Après « si » d'hypothèse, jamais de conditionnel : « si j'aurais » est incorrect."
+  },
+  {
+    id: "subjonctif", cat: "Conjugaison", title: "Subjonctif après « il faut que »",
+    test: "Après « il faut que », « bien que », « pour que », ou « avant que », le verbe se met au subjonctif : que je fasse, qu'il soit, que nous réussissions.",
+    why: "Ces locutions expriment le souhait, une hypothèse ou une nécessité, pas un fait constaté.",
+    examples: ["Il faut que tu fasses cet effort.", "Bien qu'il soit malade, il est venu."],
+    piege: "Mettre le futur ou le présent : « il faut qu'il fera », « bien qu'il est malade »."
+  },
+  {
+    id: "apres-que", cat: "Conjugaison", title: "« Après que » : indicatif",
+    test: "« Après que » introduit un fait accompli, donc l'indicatif (« après qu'il a payé »). Seuls « avant que », « bien que », « pour que » appellent le subjonctif.",
+    why: "« Après que » marque une postériorité constatée, pas un souhait.",
+    examples: ["Après qu'il a payé, il est parti.", "Avant qu'il ait payé, il est parti."],
+    piege: "Calquer « avant que » et écrire « après qu'il ait payé »."
+  },
+  {
+    id: "er-e-ais", cat: "Conjugaison", title: "Infinitif -er, participe -é, imparfait -ais",
+    test: "Remplacez par « prendre » : si on peut dire « prendre », écrivez -er ; si on peut dire « pris », écrivez -é ; si on peut dire « prenais », écrivez -ais.",
+    why: "Le son final est le même, seul le rôle du mot change : verbe à l'infinitif, participe passé ou verbe conjugué.",
+    examples: ["Il va enfiler son manteau (-er).", "Il a enfilé son manteau (-é).", "Il enfilait son manteau (-ais)."],
+    piege: "Écrire « il a manger » ou « il va mangé »."
+  },
+  {
+    id: "du-accent", cat: "Orthographe", title: "« Dû » et « due »",
+    test: "Le participe passé masculin singulier de « devoir » porte un accent : dû. Le masculin pluriel et le féminin perdent l'accent : dus, due, dues.",
+    why: "L'accent distingue le participe du déterminant « du ».",
+    examples: ["Il a dû partir plus tôt.", "Une somme due à son client."],
+    piege: "Écrire « il a du partir » ou « une somme dûe »."
+  },
+  {
+    id: "pluriel-ou", cat: "Orthographe", title: "Pluriel des noms en -ou",
+    test: "Sept noms prennent un -x : bijou, caillou, chou, genou, hibou, joujou, pou. Les autres prennent un -s : trous, clous, coupons.",
+    why: "C'est une liste fermée, à connaître par cœur ou à vérifier au dictionnaire.",
+    examples: ["Des bijoux, des genoux.", "Des trous, des clous."],
+    piege: "Écrire « des genous » ou « des troux »."
+  },
+  {
+    id: "genre-noms", cat: "Orthographe", title: "Le genre des noms",
+    test: "Après un nom, choisissez l'article qui sonne juste : un astérisque, une apostrophe, un problème, une aquarelle, un acrostiche.",
+    why: "Le genre d'un nom ne se devine pas toujours : on l'apprend avec son article.",
+    examples: ["Un astérisque signale une note.", "Une apostrophe marque l'élision."],
+    piege: "Écrire « une astérisque » ou « un apostrophe »."
+  },
+  {
+    id: "et-est", cat: "Homophones", title: "« Et » ou « est »",
+    test: "Remplacez par « et puis » : si ça tient, c'est « et ». Remplacez par « était » : si ça tient, c'est « est ».",
+    why: "« et » relie deux éléments, « est » est le verbe être.",
+    examples: ["Il est parti hier.", "Paul et Marie arrivent demain."],
+    piege: "Écrire « il et parti »."
+  },
+  {
+    id: "a-a", cat: "Homophones", title: "« A » ou « à »",
+    test: "Remplacez par « avait » : si ça tient, c'est « a » sans accent. Sinon, c'est la préposition « à ».",
+    why: "« a » est le verbe avoir, « à » est une préposition.",
+    examples: ["Il a rendez-vous chez le médecin.", "Je vais à la gare.", "Il y a à faire."],
+    piege: "Oublier l'accent sur la préposition quand le verbe avoir est proche."
+  },
+  {
+    id: "son-sont", cat: "Homophones", title: "« Son » ou « sont »",
+    test: "Remplacez par « étaient » : si ça tient, c'est « sont » (verbe être). Sinon, c'est « son » (déterminant possessif).",
+    why: "« sont » est le verbe être au pluriel, « son » indique la possession.",
+    examples: ["Ils sont en retard.", "Son frère arrive."],
+    piege: "Écrire « son en retard »."
+  },
+  {
+    id: "ces-ses", cat: "Homophones", title: "« Ces » ou « ses »",
+    test: "« Ces » montre du doigt (ces livres-là). « Ses » dit à qui cela appartient (les livres de Paul → ses livres).",
+    why: "Démonstratif ou possessif : le sens de la phrase tranche.",
+    examples: ["Regarde ces nuages.", "Paul a rangé ses papiers dans son sac."],
+    piege: "Choisir « ses » simplement parce que le nom est au pluriel."
+  },
+  {
+    id: "c-est-s-est", cat: "Homophones", title: "« C'est » ou « s'est »",
+    test: "Devant un nom ou un adjectif, c'est « c'est » (cela est). Devant un participe passé de verbe pronominal, c'est « s'est ».",
+    why: "« s'est » fait partie du verbe pronominal (elle s'est levée = elle a été levée par elle-même).",
+    examples: ["C'est un vrai plaisir.", "Elle s'est levée à six heures."],
+    piege: "Écrire « elle c'est levée »."
+  },
+  {
+    id: "ce-se", cat: "Homophones", title: "« Ce » ou « se »",
+    test: "Devant un nom, c'est « ce » (démonstratif). Devant un verbe, c'est « se » (pronom réfléchi).",
+    why: "Le démonstratif accompagne un nom, le pronom accompagne un verbe.",
+    examples: ["Ce livre est excellent.", "Il se demande pourquoi."],
+    piege: "Écrire « se livre » ou « il ce demande »."
+  },
+  {
+    id: "ou-où", cat: "Homophones", title: "« Ou » ou « où »",
+    test: "Remplacez par « ou bien » : si ça tient, pas d'accent. Sinon, « où » indique le lieu ou le temps (« l'endroit où »).",
+    why: "« ou » est une conjonction de choix, « où » un adverbe de lieu ou de temps.",
+    examples: ["Viens avec ton frère ou ta sœur.", "Où vas-tu ce week-end ?"],
+    piege: "Oublier l'accent dans « le jour où »."
+  },
+  {
+    id: "la-là", cat: "Homophones", title: "« La » ou « là »",
+    test: "« La » accompagne un nom ou remplace un nom. « Là » indique un endroit (« ici, là »).",
+    why: "Accent = lieu.",
+    examples: ["Pose le livre là.", "Je la vois tous les jours."],
+    piege: "Écrire « pose le livre la »."
+  },
+  {
+    id: "leur-accord", cat: "Homophones", title: "« Leur » ou « leurs »",
+    test: "Devant un verbe, c'est le pronom « leur » (invariable). Devant un nom, c'est le déterminant « leurs » : il prend un -s si chaque personne a plusieurs choses.",
+    why: "Le pronom ne s'accorde jamais ; le déterminant suit le nom qu'il accompagne.",
+    examples: ["Je leur ai parlé.", "Leurs enfants jouent."],
+    piege: "Écrire « je leurs ai parlé »."
+  },
+  {
+    id: "quoique", cat: "Homophones", title: "« Quoique » ou « quoi que »",
+    test: "« Quoique » = bien que (opposition). « Quoi que » = quelle que soit la chose que (« quoi que tu fasses »).",
+    why: "On peut remplacer « quoique » par « bien que » ; pour « quoi que », on peut dire « quelle que soit la chose que ».",
+    examples: ["Quoique fatigué, il continue.", "Quoi que tu dises, je reste."],
+    piege: "Écrire « quoi qu'il soit malade » pour « quoiqu'il soit malade »."
+  },
+  {
+    id: "quelque-que", cat: "Homophones", title: "« Quelque » ou « quel que »",
+    test: "Devant un nom, « quelque » est un déterminant (« quelques livres »). Devant le verbe être, on écrit « quel que » en deux mots : « quel que soit le prix ».",
+    why: "Dans « quel que soit », « quel » s'accorde avec le sujet (quels que soient), et « que » reste séparé.",
+    examples: ["J'ai quelques livres à te prêter.", "Quel que soit le prix, je l'achète."],
+    piege: "Écrire « quelques soit »."
+  },
+  {
+    id: "pléonasme", cat: "Syntaxe", title: "Éviter les pléonasmes",
+    test: "Chassez le mot qui répète une idée déjà présente : collaborer ensemble, prévoir à l'avance, au jour d'aujourd'hui.",
+    why: "Un pléonasme alourdit la phrase sans rien ajouter.",
+    examples: ["Nous avons prévu la réunion de demain.", "Ils ont collaboré sur ce projet."],
+    piege: "Croire qu'un mot en plus rend la phrase plus soutenue."
+  },
+  {
+    id: "expressions", cat: "Syntaxe", title: "Expressions à ne plus écrire",
+    test: "On écrit « quand même », « voire », « malgré tout ». « Comme même » n'existe pas.",
+    why: "Ces formes viennent d'une déformation orale ; la forme correcte est fixée par l'usage.",
+    examples: ["C'est quand même étrange.", "Il est fâché, voire furieux."],
+    piege: "Écrire « comme même » ou confondre « voir » et « voire »."
+  },
+  {
+    id: "lexique-precis", cat: "Lexique", title: "Un mot précis vaut mieux qu'un mot vague",
+    test: "Remplacez le mot passe-partout par le terme exact : minutieux, assidu, notoire, véhément, probité, fastidieux, lapidaire.",
+    why: "Le mot précis dit la nuance : « notoire » = connu de tous (souvent en mal), « assidu » = régulier et persévérant.",
+    examples: ["Un travail minutieux.", "Un élève assidu."],
+    piege: "Employer « notoire » pour dire « bien »."
+  }
+];
+
+const q = (id, rule, prompt, text, choices, answer, explain = "") => ({ id, rule, type: "qcm", prompt, text, choices, answer, explain });
+const c = (id, rule, prompt, words, bad, fix, explain = "") => ({ id, rule, type: "clic", prompt, text: words.join(" "), words, bad, fix, explain });
+const d = (id, rule, text, explain = "") => ({ id, rule, type: "dictee", prompt: "Écoute la phrase et écris-la sans faute.", text, explain });
+const QUESTIONS = [
+  // --- Accords : participe passé avec être ---
+  q("pp-etre-1", "pp-etre", "Complète la phrase", "Elles sont ___ tôt ce matin.", ["parties", "partis", "partie"], 0, "Sujet « elles » : féminin pluriel."),
+  q("pp-etre-2", "pp-etre", "Complète la phrase", "Les enfants sont ___ au parc.", ["allés", "allé", "aller"], 0, "Sujet « les enfants » : masculin pluriel."),
+  q("pp-etre-3", "pp-etre", "Complète la phrase", "Ma sœur est ___ hier soir.", ["arrivée", "arrivé", "arriver"], 0, "Sujet « ma sœur » : féminin singulier."),
+  // --- Accords : participe passé avec avoir ---
+  q("pp-avoir-1", "pp-avoir", "Complète la phrase", "Les fleurs que j'ai ___ sont fanées.", ["cueillies", "cueilli", "cueillie"], 0, "COD « que » (les fleurs) placé avant le verbe : accord au féminin pluriel."),
+  q("pp-avoir-2", "pp-avoir", "Complète la phrase", "Elles ont ___ leur repas sans un mot.", ["terminé", "terminées", "terminés"], 0, "Avec avoir, le COD « leur repas » est après le verbe : pas d'accord."),
+  q("pp-avoir-3", "pp-avoir", "Complète la phrase", "Les documents que vous avez ___ sont signés.", ["transmis", "transmises", "transmits"], 0, "COD « que » (les documents) avant le verbe : accord au masculin pluriel, transmis."),
+  q("pp-avoir-4", "pp-avoir", "Complète la phrase", "Cette lettre, je l'ai ___ ce matin.", ["écrite", "écrit", "écrits"], 0, "COD « l' » (la lettre) placé avant : féminin singulier."),
+  // --- Accords : pronominaux ---
+  q("pp-pro-1", "pp-pronominal", "Complète la phrase", "Elle s'est ___ avant de sortir.", ["lavée", "lavé", "laver"], 0, "Le « se » est COD : accord avec le sujet « elle »."),
+  q("pp-pro-2", "pp-pronominal", "Complète la phrase", "Ils se sont ___ compte de leur erreur.", ["rendu", "rendus", "rendues"], 0, "« Se rendre compte » est figé : le participe reste invariable."),
+  q("pp-pro-3", "pp-pronominal", "Complète la phrase", "Elle s'est ___ les mains avant de manger.", ["lavé", "lavée", "lavés"], 0, "Le COD est « les mains », placé après le verbe : pas d'accord."),
+  q("pp-pro-4", "pp-pronominal", "Complète la phrase", "Elles se sont ___ sur place pour constater les dégâts.", ["rendues", "rendu", "rendus"], 0, "Ici « se rendre » signifie aller : le « se » est COD, accord avec le sujet."),
+  // --- Accord sujet-verbe ---
+  q("sujet-1", "sujet-verbe", "Complète la phrase", "La liste des courses ___ sur la table.", ["est", "sont"], 0, "Le sujet est « la liste », pas « les courses »."),
+  q("sujet-2", "sujet-verbe", "Complète la phrase", "La plupart des invités ___ arrivés.", ["sont", "est"], 0, "Avec « la plupart des », le verbe se met au pluriel."),
+  q("sujet-3", "sujet-verbe", "Complète la phrase", "Le directeur, avec ses adjoints, ___ signé l'accord.", ["a", "ont"], 0, "Le sujet est « le directeur » ; « avec ses adjoints » ne le rend pas pluriel."),
+  // --- Adjectif ---
+  q("adj-1", "accord-adjectif", "Complète la phrase", "Il a obtenu une bourse ___ à la moyenne.", ["supérieure", "supérieur", "supérieurs"], 0, "« Bourse » est féminin singulier."),
+  q("adj-2", "accord-adjectif", "Complète la phrase", "Des résultats ___ ont été obtenus.", ["excellents", "excellent", "excellentes"], 0, "« Résultats » est masculin pluriel."),
+  q("adj-couleur-1", "adj-couleur", "Complète la phrase", "Des chaussures ___ étaient exposées.", ["marron", "marrons", "marronnes"], 0, "« Marron » est un nom employé comme couleur : invariable."),
+  q("adj-couleur-2", "adj-couleur", "Complète la phrase", "Des yeux ___ clair.", ["bleu", "bleus", "bleues"], 0, "Une couleur composée reste invariable."),
+  q("adj-couleur-3", "adj-couleur", "Complète la phrase", "Elle porte des jupes ___.", ["roses", "rose", "rosée"], 0, "« Rose » est un adjectif de couleur : il s'accorde."),
+  // --- Tout ---
+  q("tout-1", "tout-accord", "Complète la phrase", "___ les documents sont signés.", ["Tous", "Tout", "Toutes"], 0, "Devant un nom masculin pluriel, « tout » devient « tous »."),
+  q("tout-2", "tout-accord", "Complète la phrase", "Il était ___ étonné de nous voir.", ["tout", "tous", "toute"], 0, "Adverbe devant un adjectif masculin : invariable."),
+  q("tout-3", "tout-accord", "Complète la phrase", "___ les règles ont été revues.", ["Toutes", "Tous", "Tout"], 0, "Devant un nom féminin pluriel : « toutes »."),
+  // --- Participe passé irréguliers ---
+  q("ppirr-1", "pp-irreguliers", "Complète la phrase", "Ils ont ___ le train de huit heures.", ["pris", "prix", "prisx"], 0, "Le participe passé de prendre est « pris »."),
+  q("ppirr-2", "pp-irreguliers", "Complète la phrase", "Elle a ___ son manteau et elle est sortie.", ["mis", "mit", "mise"], 0, "Avec avoir, le participe « mis » reste invariable."),
+  q("ppirr-3", "pp-irreguliers", "Complète la phrase", "Nous avons ___ la leçon en une heure.", ["appris", "appri", "apris"], 0, "« Appris » se termine par -s."),
+  // --- Imparfait ---
+  q("imp-1", "imparfait", "Complète la phrase", "Vous ___ tout le monde, autrefois.", ["étonniez", "étonnez", "étonnier"], 0, "Imparfait : nous étonnons → radical étonn- + -iez."),
+  q("imp-2", "imparfait", "Complète la phrase", "Vous ___ quand nous sommes arrivés.", ["criiez", "criez", "criiez pas"], 0, "Imparfait de crier : nous criions → vous criiez."),
+  q("imp-3", "imparfait", "Complète la phrase", "Vous ___ bien que j'avais raison.", ["voyiez", "voyez", "voiller"], 0, "Imparfait de voir : vous voyiez."),
+  // --- Futur / conditionnel ---
+  q("fut-1", "futur-conditionnel", "Complète la phrase", "Demain, je ___ plus tôt.", ["viendrai", "viendrais", "viendrez"], 0, "Action certaine au futur simple : viendrai."),
+  q("fut-2", "futur-conditionnel", "Complète la phrase", "Si j'avais le temps, je ___ avec toi.", ["viendrais", "viendrai", "viendrait"], 0, "Hypothèse au conditionnel présent : je viendrais."),
+  q("fut-3", "futur-conditionnel", "Complète la phrase", "Si tu veux, nous ___ la semaine prochaine.", ["partirons", "partirions", "partirons tous"], 0, "Après « si » + présent, le futur simple est possible dans la principale."),
+  // --- Subjonctif ---
+  q("subj-1", "subjonctif", "Complète la phrase", "Il faut que tu ___ ce choix.", ["fasses", "feras", "fais"], 0, "Après « il faut que » : subjonctif présent, que tu fasses."),
+  q("subj-2", "subjonctif", "Complète la phrase", "Bien qu'il ___ malade, il est venu.", ["soit", "est", "sera"], 0, "« Bien que » appelle le subjonctif."),
+  q("subj-3", "subjonctif", "Complète la phrase", "Pour que nous ___ réussir, il faut travailler.", ["réussissions", "réussirons", "réussissons"], 0, "« Pour que » appelle le subjonctif : que nous réussissions."),
+  // --- Après que ---
+  q("apres-1", "apres-que", "Complète la phrase", "Après qu'il ___ payé, il est parti.", ["a", "ait", "aura"], 0, "« Après que » appelle l'indicatif, car le fait est constaté."),
+  q("apres-2", "apres-que", "Complète la phrase", "Avant qu'il ___ payé, il est parti.", ["ait", "a", "avait"], 0, "« Avant que » appelle le subjonctif."),
+  // --- -er / -é / -ais ---
+  q("er-1", "er-e-ais", "Complète la phrase", "Il va ___ son manteau.", ["enfiler", "enfilé", "enfilait"], 0, "Après « aller », l'infinitif se termine par -er."),
+  q("er-2", "er-e-ais", "Complète la phrase", "Il a ___ son manteau.", ["enfilé", "enfiler", "enfilait"], 0, "Participe passé avec avoir : -é."),
+  q("er-3", "er-e-ais", "Complète la phrase", "Chaque matin, il ___ son manteau.", ["enfilait", "enfilé", "enfiler"], 0, "Action habituelle dans le passé : imparfait en -ait."),
+  // --- Dû ---
+  q("du-1", "du-accent", "Complète la phrase", "J'ai ___ partir plus tôt.", ["dû", "du", "dus"], 0, "Participe passé masculin singulier : dû, avec accent."),
+  q("du-2", "du-accent", "Complète la phrase", "Une somme ___ à son client.", ["due", "dûe", "dû"], 0, "Au féminin, l'accent disparaît : due."),
+  q("du-3", "du-accent", "Complète la phrase", "Trois euros ___ lui seront remboursés.", ["dus", "dûs", "dû"], 0, "Masculin pluriel : dus, sans accent."),
+  // --- Pluriel en -ou ---
+  q("plou-1", "pluriel-ou", "Complète la phrase", "Les ___ sont douloureux.", ["genoux", "genous", "genouxe"], 0, "« Genou » fait partie des sept noms en -ou qui prennent un -x."),
+  q("plou-2", "pluriel-ou", "Complète la phrase", "Il a quatre ___ dans sa poche.", ["cailloux", "caillous", "caillouxs"], 0, "« Caillou » prend un -x au pluriel."),
+  q("plou-3", "pluriel-ou", "Complète la phrase", "Des ___ en bois ont été creusés.", ["trous", "troux", "trousx"], 0, "« Trou » ne fait pas partie des sept exceptions : -s."),
+  // --- Genre ---
+  q("genre-1", "genre-noms", "Complète la phrase", "___ astérisque signale une note de bas de page.", ["Un", "Une"], 0, "Astérisque est masculin."),
+  q("genre-2", "genre-noms", "Complète la phrase", "___ apostrophe manque dans cette phrase.", ["Une", "Un"], 0, "Apostrophe est féminin."),
+  q("genre-3", "genre-noms", "Complète la phrase", "Il m'a posé ___ problème difficile.", ["un", "une"], 0, "Problème est masculin."),
+  // --- Homophones ---
+  q("et-1", "et-est", "Complète la phrase", "Il ___ parti sans rien dire.", ["est", "et"], 0, "On peut dire « il était parti » : verbe être."),
+  q("et-2", "et-est", "Complète la phrase", "Paul ___ Marie arrivent demain.", ["et", "est"], 0, "On peut dire « et puis » : conjonction."),
+  q("aa-1", "a-a", "Complète la phrase", "Il ___ rendez-vous chez le médecin.", ["a", "à"], 0, "On peut dire « il avait rendez-vous »."),
+  q("aa-2", "a-a", "Complète la phrase", "Je vais ___ la gare.", ["à", "a"], 0, "Préposition : on ne peut pas dire « avait »."),
+  q("aa-3", "a-a", "Complète la phrase", "Il y a ___ faire avant ce soir.", ["à", "a"], 0, "« Avoir à faire » : la préposition garde l'accent."),
+  q("sonsont-1", "son-sont", "Complète la phrase", "Ils ___ en retard.", ["sont", "son"], 0, "On peut dire « ils étaient en retard »."),
+  q("sonsont-2", "son-sont", "Complète la phrase", "___ frère arrive cet après-midi.", ["Son", "Sont"], 0, "Déterminant possessif devant un nom."),
+  q("cesses-1", "ces-ses", "Complète la phrase", "Paul a rangé ___ papiers dans son sac.", ["ses", "ces"], 0, "Les papiers appartiennent à Paul : possessif."),
+  q("cesses-2", "ces-ses", "Complète la phrase", "Regarde ___ nuages, ils annoncent la pluie.", ["ces", "ses"], 0, "On les montre du doigt : démonstratif."),
+  q("cest-1", "c-est-s-est", "Complète la phrase", "Elle ___ levée à six heures.", ["s'est", "c'est"], 0, "Verbe pronominal au passé composé : s'est levée."),
+  q("cest-2", "c-est-s-est", "Complète la phrase", "___ un vrai plaisir de te voir.", ["C'est", "S'est"], 0, "« Cela est » : c'est."),
+  q("cese-1", "ce-se", "Complète la phrase", "Il ___ demande pourquoi.", ["se", "ce"], 0, "Pronom devant un verbe."),
+  q("cese-2", "ce-se", "Complète la phrase", "___ livre est excellent.", ["Ce", "Se"], 0, "Démonstratif devant un nom."),
+  q("ouou-1", "ou-où", "Complète la phrase", "___ vas-tu ce week-end ?", ["Où", "Ou"], 0, "Question de lieu : où, avec accent."),
+  q("ouou-2", "ou-où", "Complète la phrase", "Viens avec ton frère ___ ta sœur.", ["ou", "où"], 0, "On peut dire « ou bien » : sans accent."),
+  q("lala-1", "la-là", "Complète la phrase", "Pose le livre ___.", ["là", "la"], 0, "Indication de lieu : là."),
+  q("lala-2", "la-là", "Complète la phrase", "Je ___ vois tous les jours.", ["la", "là"], 0, "Pronom personnel devant le verbe : la."),
+  q("leur-1", "leur-accord", "Complète la phrase", "Je ___ ai déjà expliqué la règle.", ["leur", "leurs"], 0, "Pronom devant un verbe : invariable."),
+  q("leur-2", "leur-accord", "Complète la phrase", "Ils rangent ___ affaires avant de partir.", ["leurs", "leur"], 0, "Chaque personne a plusieurs affaires : leurs."),
+  q("leur-3", "leur-accord", "Complète la phrase", "Les enfants ont oublié ___ téléphones sur la table.", ["leurs", "leur"], 0, "Chaque enfant a son téléphone : plusieurs objets, donc leurs."),
+  q("quoique-1", "quoique", "Complète la phrase", "___ fatigué, il continue à travailler.", ["Quoique", "Quoi que"], 0, "On peut dire « bien que » : quoique, en un mot."),
+  q("quoique-2", "quoique", "Complète la phrase", "___ tu dises, je reste.", ["Quoi que", "Quoique"], 0, "« Quelle que soit la chose que » : deux mots."),
+  q("quelque-1", "quelque-que", "Complète la phrase", "___ soit le prix, je l'achète.", ["Quel que", "Quelque"], 0, "Devant le verbe être : deux mots, et « quel » s'accorde avec le sujet."),
+  q("quelque-2", "quelque-que", "Complète la phrase", "J'ai ___ livres à te prêter.", ["quelques", "quels que"], 0, "Déterminant devant un nom : quelque, en un mot."),
+  // --- Participe irrégulier ---
+  q("ppirr-4", "pp-irreguliers", "Complète la phrase", "Il a ___ la vérité dès le début.", ["compris", "comprit", "comprix"], 0, "Participe passé de comprendre : compris."),
+  // --- Lexique ---
+  q("lex-1", "lexique-precis", "Quel mot est le synonyme le plus proche de « minutieux » ?", "Un travail ___", ["méticuleux", "hâtif", "distrait", "négligé"], 0, "Minutieux = qui fait attention aux moindres détails."),
+  q("lex-2", "lexique-precis", "Quelle définition correspond à « assidu » ?", "Un élève assidu", ["régulier et persévérant", "toujours de bonne humeur", "très bavard", "souvent absent"], 0, "Assidu : qui revient régulièrement, avec constance."),
+  q("lex-3", "lexique-precis", "Que veut dire « véhément » ?", "Un propos véhément", ["emporté, très passionné", "neutre et posé", "confus et vague", "ironique et léger"], 0, "Véhément : d'une violence passionnée."),
+  q("lex-4", "lexique-precis", "Quel mot signifie « honnêteté, droiture » ?", "Il est d'une grande ___", ["probité", "prolixité", "probité relative", "précipitation"], 0, "Probité : honnêteté scrupuleuse."),
+  q("lex-5", "lexique-precis", "Un travail fastidieux est…", "Un travail fastidieux", ["ennuyeux et long", "rapide et facile", "créatif et stimulant", "bien payé"], 0, "Fastidieux : qui cause de l'ennui par sa longueur."),
+  q("lex-6", "lexique-precis", "Quel mot signifie « très bref » ?", "Une réponse ___", ["lapidaire", "loquace", "verbeuse", "diffuse"], 0, "Lapidaire : bref et tranchant, comme gravé dans la pierre."),
+  q("lex-7", "lexique-precis", "Que signifie « notoire » ?", "Un fait notoire", ["connu de tous, souvent en mal", "difficile à comprendre", "totalement faux", "sans importance"], 0, "Notoire : bien connu, généralement pour un aspect négatif ou notable."),
+  q("lex-8", "lexique-precis", "Un ton acerbe est…", "Un ton acerbe", ["mordant, dur", "chaleureux", "hésitant", "plaisant"], 0, "Acerbe : âpre, mordant."),
+  q("lex-9", "lexique-precis", "Que sont les « prémices » ?", "Les prémices d'un projet", ["les premiers signes ou débuts", "les réticences", "les coûts imprévus", "les conclusions"], 0, "Prémices : premiers indices, débuts."),
+  q("lex-10", "lexique-precis", "Une personne réticente est…", "Il reste réticent", ["hésitante, peu convaincue", "bavarde", "enthousiaste", "distraite"], 0, "Réticent : qui manifeste de la réticence, de l'hésitation."),
+  // --- Syntaxe ---
+  q("pleo-1", "pléonasme", "Quelle phrase contient un pléonasme ?", "Choisis la phrase fautive", ["Nous devons prévoir à l'avance la réunion de demain.", "Nous devons prévoir la réunion de demain."], 0, "« Prévoir » contient déjà l'idée d'avance."),
+  q("pleo-2", "pléonasme", "Quelle phrase contient un pléonasme ?", "Choisis la phrase fautive", ["Ils ont collaboré ensemble sur ce projet.", "Ils ont collaboré sur ce projet."], 0, "« Collaborer » = travailler ensemble."),
+  q("pleo-3", "pléonasme", "Quelle phrase contient un pléonasme ?", "Choisis la phrase fautive", ["Au jour d'aujourd'hui, les prix augmentent.", "Aujourd'hui, les prix augmentent."], 0, "« Au jour d'aujourd'hui » répète « aujourd'hui »."),
+  q("expr-1", "expressions", "Complète la phrase", "C'est ___ étrange, tout de même.", ["quand même", "comme même", "quant même"], 0, "La forme correcte est « quand même »."),
+  q("expr-2", "expressions", "Complète la phrase", "Il est fâché, ___ furieux.", ["voire", "voir", "voir même"], 0, "« Voire » signifie « et même »."),
+  // --- Clic : trouver l'erreur ---
+  c("clic-1", "pp-avoir", "Clique sur le mot erroné", ["Les", "élèves", "ont", "beaucoup", "travails", "cette", "semaine."], 4, "travaillé", "Avec avoir, le participe passé de travailler s'écrit « travaillé »."),
+  c("clic-2", "pp-irreguliers", "Clique sur le mot erroné", ["Ils", "ont", "prix", "le", "train", "de", "huit", "heures."], 2, "pris", "Le participe passé de prendre est « pris »."),
+  c("clic-3", "pp-avoir", "Clique sur le mot erroné", ["La", "voiture", "que", "j'ai", "acheter", "hier", "est", "bleue."], 4, "achetée", "COD « que » (la voiture) placé avant : achetée."),
+  c("clic-4", "et-est", "Clique sur le mot erroné", ["Paul", "et", "Marie", "est", "venus", "hier", "soir."], 3, "sont", "Deux sujets : le verbe être se met au pluriel, « sont »."),
+  c("clic-5", "c-est-s-est", "Clique sur le mot erroné", ["Elle", "c'est", "levée", "sans", "faire", "de", "bruit."], 1, "s'est", "Verbe pronominal : elle s'est levée."),
+  c("clic-6", "pp-irreguliers", "Clique sur le mot erroné", ["Il", "y", "a", "deux", "ans,", "elle", "a", "apprendu", "l'espagnol."], 7, "appris", "Le participe passé d'apprendre est « appris »."),
+  c("clic-7", "son-sont", "Clique sur le mot erroné", ["Son", "frère", "a", "sont", "rendez-vous", "chez", "le", "dentiste."], 3, "son", "Déterminant possessif devant un nom : son rendez-vous."),
+  c("clic-8", "er-e-ais", "Clique sur le mot erroné", ["Il", "a", "toujours", "donner", "raison", "à", "ses", "amis."], 3, "donné", "Participe passé avec avoir : donné."),
+  c("clic-9", "pp-etre", "Clique sur le mot erroné", ["Nous", "étions", "fatigués", "et", "nous", "sommes", "partit", "tôt."], 6, "partis", "Avec être, le participe s'accorde avec le sujet « nous » : partis."),
+  c("clic-10", "pp-pronominal", "Clique sur le mot erroné", ["Ils", "se", "sont", "laver", "les", "mains", "avant", "de", "manger."], 3, "lavé", "Après un auxiliaire, c'est un participe passé : lavé."),
+  c("clic-11", "ou-où", "Clique sur le mot erroné", ["J'ai", "vu", "ou", "se", "trouve", "la", "sortie", "du", "bâtiment."], 2, "où", "Indication de lieu : où, avec accent."),
+  c("clic-12", "tout-accord", "Clique sur le mot erroné", ["Tout", "les", "documents", "sont", "signés", "par", "le", "directeur."], 0, "Tous", "Devant un nom masculin pluriel : tous les documents."),
+  c("clic-13", "pp-pronominal", "Clique sur le mot erroné", ["Elle", "s'est", "rendu", "sur", "place", "pour", "constater", "les", "dégâts."], 2, "rendue", "Ici « se rendre » signifie aller : elle s'est rendue."),
+  c("clic-14", "accord-adjectif", "Clique sur le mot erroné", ["Il", "a", "obtenu", "une", "allocation", "supérieur", "à", "la", "moyenne."], 5, "supérieure", "« Allocation » est féminin singulier : supérieure."),
+  c("clic-15", "er-e-ais", "Clique sur le mot erroné", ["Elle", "m'a", "avouer", "son", "erreur", "sans", "hésiter."], 2, "avoué", "Participe passé avec avoir : avoué."),
+  c("clic-16", "sujet-verbe", "Clique sur le mot erroné", ["Les", "enfants,", "qui", "jouent", "dans", "la", "cour,", "est", "rentrés."], 7, "sont", "Le sujet est « les enfants » : sont rentrés."),
+  c("clic-17", "lexique-precis", "Clique sur le mot erroné", ["Il", "faut", "faire", "preuve", "de", "plus", "de", "rigueure", "dans", "ce", "travail."], 7, "rigueur", "« Rigueur » ne prend pas de -e final."),
+  // --- Dictées ---
+  d("dic-1", "pp-avoir", "Les lettres que j'ai écrites sont parties hier matin.", "COD placé avant « écrites » ; avec être, « parties » s'accorde avec « les lettres »."),
+  d("dic-2", "pp-pronominal", "Elle s'est rendu compte de son erreur après la réunion.", "« Se rendre compte » : rendu reste invariable."),
+  d("dic-3", "quoique", "Quoi qu'il arrive, je vous tiendrai au courant dès que possible.", "« Quoi qu'il arrive » en deux mots ; futur « tiendrai »."),
+  d("dic-4", "subjonctif", "Bien qu'elle soit fatiguée, elle continue à travailler.", "« Bien que » appelle le subjonctif : soit."),
+  d("dic-5", "leur-accord", "Je leur ai parlé de leurs projets respectifs.", "Pronom « leur » invariable ; déterminant « leurs » avec -s."),
+  d("dic-6", "ces-ses", "Ces livres sont rangés là-bas, près de la fenêtre.", "« Ces » démonstratif, « sont » verbe être, « là-bas » avec accent."),
+  d("dic-7", "du-accent", "Nous avons dû recommencer l'exercice à cause de cette erreur.", "Participe passé « dû » avec accent circonflexe."),
+  d("dic-8", "pp-pronominal", "Ils se sont levés tôt pour ne pas manquer le train.", "« Se sont levés » : accord avec le sujet « ils »."),
+  d("dic-9", "pp-irreguliers", "Aucun de ses amis ne l'a cru quand il a raconté cette histoire.", "« Aucun... ne » ; participe passé « cru », sans -s."),
+  d("dic-10", "apres-que", "Après qu'il a payé, il a quitté la boutique.", "« Après que » appelle l'indicatif : a payé."),
+  d("dic-11", "subjonctif", "Il faut que tu fasses cet effort si tu veux progresser.", "Subjonctif après « il faut que » : fasses."),
+  d("dic-12", "adj-couleur", "Des chaussures marron et des gants bleu pâle étaient exposés.", "Couleurs venues d'un nom ou composées : invariables.")
+];
+
+// --- app.js ---
+
+
+const KEY = "plume.v1";
+const ruleById = new Map(RULES.map(r => [r.id, r]));
+const qById = new Map(QUESTIONS.map(q => [q.id, q]));
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- état ----------
+const freshState = () => ({
+  v: 1, xp: 0, streak: 0, lastDay: null, days: {}, rules: {}, recent: [],
+  settings: { slow: false }
+});
+
+let state = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return freshState();
+    const parsed = JSON.parse(raw);
+    return { ...freshState(), ...parsed, settings: { ...freshState().settings, ...(parsed.settings || {}) } };
+  } catch { return freshState(); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+
+let tab = "home";
+let session = null; // { ids, i, correct, wrong, answers, mode, seed, count }
+let lastRng = null;
+
+// ---------- toast & modal ----------
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+function openModal(html) {
+  $("#modalBody").innerHTML = html;
+  $("#modalRoot").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  $("#modalRoot").hidden = true;
+  document.body.style.overflow = "";
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-close-modal]")) closeModal();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+// ---------- top bar ----------
+function renderTop() {
+  const s = overallStats(state, RULES);
+  $("#streakPill").textContent = state.streak > 0 ? `🔥 ${state.streak} j` : "🔥 0 j";
+  $("#xpPill").textContent = `${state.xp || 0} XP · niv. ${levelOf(state.xp)}`;
+  return s;
+}
+
+// ---------- accueil ----------
+function renderHome() {
+  const today = todayStr();
+  const due = dueRuleIds(state, RULES, today);
+  const freshCount = RULES.filter(r => ruleState(state, r.id).seen === 0).length;
+  const doneToday = state.days[today] && state.days[today].n > 0;
+  const week = weekDays(today);
+  const dayNames = ["L", "M", "M", "J", "V", "S", "D"];
+  const level = levelOf(state.xp);
+  const curBase = xpForLevel(level), nextBase = xpForLevel(level + 1);
+  const pct = Math.max(0, Math.min(100, Math.round(100 * ((state.xp - curBase) / Math.max(1, nextBase - curBase)))));
+  const ruleOfDay = RULES[hashStr(today) % RULES.length];
+
+  return `
+  <div class="view">
+    <section class="card hero">
+      <div class="eyebrow">Séance du jour · ${doneToday ? "déjà faite" : "≈ 5 minutes"}</div>
+      <h1>${doneToday ? "C'est fait pour aujourd'hui." : "Dix questions, cinq minutes."}</h1>
+      <p>${due.length
+        ? `${due.length} règle${due.length > 1 ? "s" : ""} à revoir aujourd'hui, et ${Math.min(10 - Math.min(due.length, 6), freshCount)} nouvelle${Math.min(10 - Math.min(due.length, 6), freshCount) > 1 ? "s" : ""} à découvrir.`
+        : `${freshCount ? "Aucune révision en retard : dix questions pour avancer." : "Tout le parcours est vu : la séance ne fait plus que réviser."}`}</p>
+      <button class="btn btn-primary btn-block" id="startDay">${doneToday ? "Refaire une séance" : "Commencer la séance"}</button>
+    </section>
+
+    <section class="card">
+      <div class="level-row">
+        <h2>Ta série</h2>
+        <span class="muted">record : ${bestStreak(state.days)} j</span>
+      </div>
+      <div class="week">
+        ${week.map((iso, i) => {
+          const has = state.days[iso] && state.days[iso].n > 0;
+          return `<div class="day ${has ? "done" : ""} ${iso === today ? "today" : ""}">
+            <span>${dayNames[i]}</span><div class="dot">${has ? "✓" : ""}</div>
+            <span class="num">${Number(iso.slice(8))}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="level-row">
+        <h2>Niveau ${level}</h2>
+        <span class="muted">${state.xp || 0} / ${nextBase} XP</span>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <p class="muted" style="margin-top:8px">10 XP par bonne réponse. Les règles reviennent au bout de ${INTERVALS.slice(1).join(", ")} jours selon ta réussite.</p>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Règle du jour</div>
+      <h2 style="margin-top:4px">${esc(ruleOfDay.title)}</h2>
+      <p class="muted" style="margin-top:4px">${esc(ruleOfDay.test)}</p>
+      <div class="btn-row">
+        <button class="btn btn-small btn-ghost" data-rule="${ruleOfDay.id}">Lire la fiche</button>
+      </div>
+    </section>
+
+    <p class="muted" style="text-align:center">Tout est enregistré sur cet appareil, sans compte ni serveur.</p>
+  </div>`;
+}
+
+// ---------- règles ----------
+let rulesFilter = { cat: null, q: "" };
+function renderRules() {
+  const list = RULES.filter(r =>
+    (!rulesFilter.cat || r.cat === rulesFilter.cat) &&
+    (!rulesFilter.q || (r.title + " " + r.test + " " + r.cat).toLowerCase().includes(rulesFilter.q.toLowerCase()))
+  );
+  return `
+  <div class="view">
+    <h1 style="font-size:1.6rem">Les règles</h1>
+    <input class="search" id="ruleSearch" type="search" placeholder="Chercher une règle (accord, où, subjonctif…)" value="${esc(rulesFilter.q)}" aria-label="Chercher une règle">
+    <div class="chips">
+      <button class="chip ${!rulesFilter.cat ? "active" : ""}" data-cat="">Toutes</button>
+      ${CATS.map(c => `<button class="chip ${rulesFilter.cat === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${list.length ? list.map(r => {
+        const st = ruleState(state, r.id);
+        const due = st.seen > 0 && st.due && st.due <= todayStr();
+        const badge = !st.seen ? `<span class="badge b-new">Nouvelle</span>`
+          : due ? `<span class="badge b-due">À revoir</span>`
+          : st.box >= MASTERED_BOX ? `<span class="badge b-mastered">Maîtrisée</span>`
+          : `<span class="badge b-seen">En cours</span>`;
+        return `<button class="rule-item" data-rule="${r.id}">
+          <span><strong>${esc(r.title)}</strong><span class="cat">${esc(r.cat)}</span></span>${badge}
+        </button>`;
+      }).join("") : `<p class="isEmpty">Aucune règle ne correspond à cette recherche.</p>`}
+    </div>
+  </div>`;
+}
+
+function showRule(id) {
+  const r = ruleById.get(id);
+  if (!r) return;
+  const st = ruleState(state, id);
+  const status = !st.seen ? "Pas encore rencontrée" : `${st.ok} bonne${st.ok > 1 ? "s" : ""} réponse${st.ok > 1 ? "s" : ""} · ${st.ko} erreur${st.ko > 1 ? "s" : ""} · revoir le ${st.due || "—"}`;
+  openModal(`
+    <div class="eyebrow">${esc(r.cat)}</div>
+    <h2 id="modalTitle">${esc(r.title)}</h2>
+    <div class="rule-box" style="border-top:none;margin-top:8px;padding-top:0">
+      <div class="test">Le test : ${esc(r.test)}</div>
+      <div class="why">${esc(r.why)}</div>
+      <ul>${r.examples.map(e => `<li>${esc(e)}</li>`).join("")}</ul>
+      <div class="piege">Piège fréquent : ${esc(r.piege)}</div>
+    </div>
+    <p class="muted" style="margin-top:12px">${esc(status)}</p>
+    <div class="btn-row">
+      <button class="btn btn-primary btn-block" id="practiceRule">S'entraîner sur cette règle</button>
+    </div>
+  `);
+  $("#practiceRule").onclick = () => { closeModal(); startCustomSession([id], 4); };
+}
+
+// ---------- séance ----------
+function startSession(ids, meta = {}) {
+  session = { ids, i: 0, correct: 0, wrong: 0, answers: [], mode: meta.mode || "jour", seed: meta.seed || null, label: meta.label || "" };
+  current = null;
+  presentCurrent();
+}
+
+function startDaySession() {
+  const today = todayStr();
+  const rng = Math.random;
+  const ids = buildSession(state, RULES, QUESTIONS, today, { count: 10, rng });
+  startSession(ids, { mode: "jour" });
+}
+
+function startCustomSession(ruleIds, count) {
+  const pool = QUESTIONS.filter(q => ruleIds.includes(q.rule));
+  const ids = [];
+  const used = new Set();
+  let guard = 0;
+  while (ids.length < count && pool.length && guard++ < 100) {
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    if (used.has(q.id) && pool.length > used.size) continue;
+    used.add(q.id); ids.push(q.id);
+  }
+  startSession(ids, { mode: "custom" });
+}
+
+function startChallenge(code) {
+  const ids = challengeQuestions(code, QUESTIONS, 8);
+  if (!ids.length) { toast("Code de défi invalide."); return; }
+  startSession(ids, { mode: "defi", seed: code, label: "Défi " + code.toUpperCase() });
+}
+
+let current = null; // question présentée + réponse donnée
+let answered = false;
+
+function presentCurrent() {
+  const q = qById.get(session.ids[session.i]);
+  current = presentQuestion(q, mulberry32(hashStr(q.id + ":" + session.i)));
+  answered = false;
+  render();
+}
+
+function recordAnswer(correct, rawInput = null) {
+  if (answered) return;
+  answered = true;
+  const q = current;
+  if (correct) session.correct++; else session.wrong++;
+  session.answers[session.i] = { ...(session.answers[session.i] || {}), id: q.id, rule: q.rule, correct, raw: rawInput };
+  state = applyAnswer(state, q, correct, todayStr());
+  save();
+  renderTop();
+  render();
+}
+
+function nextQuestion() {
+  session.i++;
+  if (session.i >= session.ids.length) { render(); return; }
+  presentCurrent();
+}
+
+function renderSession() {
+  if (!current) return "";
+  const q = current;
+  const total = session.ids.length;
+  const segs = session.ids.map((_, k) => {
+    if (k < session.i) {
+      const a = session.answers[k];
+      return `<div class="seg ${a && a.correct ? "done" : "bad"}"></div>`;
+    }
+    if (k === session.i) return `<div class="seg now"></div>`;
+    return `<div class="seg"></div>`;
+  }).join("");
+
+  let body = "";
+  if (q.type === "qcm") {
+    const parts = q.text.split("___");
+    const textHtml = parts.length > 1
+      ? `${esc(parts[0])}<span class="blank" aria-label="mot manquant"></span>${esc(parts.slice(1).join("___"))}`
+      : `<span class="muted" style="font-family:var(--sans);font-size:1rem">${esc(q.text)}</span>`;
+    body = `
+      <p class="eyebrow">${esc(q.prompt)} · ${esc(ruleById.get(q.rule).cat)}</p>
+      <div class="question-text">${textHtml}</div>
+      ${parts.length > 1 ? "" : ""}
+      <div class="choices" role="group" aria-label="Choix de réponse">
+        ${q.choices.map((ch, i) => {
+          const cls = answered ? (i === q.answer ? "good" : (session.answers[session.i] && session.answers[session.i].chosen === i ? "bad" : "")) : "";
+          return `<button class="choice ${cls}" data-choice="${i}" ${answered ? "disabled" : ""}>${esc(ch)}</button>`;
+        }).join("")}
+      </div>`;
+  } else if (q.type === "clic") {
+    body = `
+      <p class="eyebrow">${esc(ruleById.get(q.rule).cat)} · une seule faute</p>
+      <div class="question-text" style="font-size:1.15rem;font-family:var(--sans)">${esc(q.prompt)}</div>
+      <div class="words">
+        ${q.words.map((w, i) => {
+          let cls = "";
+          let label = esc(w);
+          if (answered) {
+            if (i === q.bad) { cls = "bad"; label = esc(w) + ` → ${esc(q.fix)}`; }
+            else if (session.answers[session.i] && session.answers[session.i].chosen === i) cls = "bad";
+          }
+          return `<button class="word ${cls}" data-word="${i}" ${answered ? "disabled" : ""}>${label}</button>`;
+        }).join("")}
+      </div>`;
+  } else if (q.type === "dictee") {
+    const last = session.answers[session.i];
+    const diffHtml = answered && last && last.diff ? renderDiff(last.diff) : "";
+    body = `
+      <p class="eyebrow">Dictée · ${esc(ruleById.get(q.rule).cat)}</p>
+      <div class="question-text" style="font-size:1.2rem;font-family:var(--sans)">${esc(q.prompt)}</div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="speaker" id="speakBtn">${ttsAvailable() ? "🔊 Écouter la phrase" : "👁 Afficher la phrase 5 s"}</button>
+        <button class="btn btn-small btn-ghost" id="slowBtn" aria-pressed="${state.settings.slow ? "true" : "false"}">Voix lente : ${state.settings.slow ? "oui" : "non"}</button>
+      </div>
+      <div id="fallbackLine"></div>
+      <div class="dictee-box">
+        <textarea id="dicteeInput" placeholder="Écris la phrase ici…" ${answered ? "disabled" : ""} aria-label="Ta dictée">${answered && last ? esc(last.raw || "") : ""}</textarea>
+      </div>
+      ${answered ? "" : `<button class="btn btn-primary btn-block" id="checkDictee" style="margin-top:10px">Vérifier</button>`}
+      ${diffHtml}`;
+  }
+
+  let fb = "";
+  if (answered) {
+    const a = session.answers[session.i];
+    const rule = ruleById.get(q.rule);
+    let answerLine = "";
+    if (q.type === "qcm") answerLine = `<div class="fb-answer">Réponse : <strong>${esc(q.choices[q.answer])}</strong> — ${esc(q.text.replace("___", q.choices[q.answer]))}</div>`;
+    if (q.type === "clic") answerLine = `<div class="fb-answer">Le mot erroné : <strong>${esc(q.words[q.bad])}</strong> → <strong>${esc(q.fix)}</strong></div>`;
+    if (q.type === "dictee") answerLine = `<div class="fb-answer">Phrase attendue : <strong>${esc(q.text)}</strong></div>`;
+    fb = `
+      <div class="feedback ${a.correct ? "good" : "bad"}">
+        <div class="fb-title ${a.correct ? "good" : "bad"}">${a.correct ? (q.type === "dictee" ? "Sans faute." : "Bonne réponse.") : (q.type === "dictee" ? "Il reste des différences." : "Ce n'est pas la bonne réponse.")}</div>
+        ${answerLine}
+        ${q.explain ? `<p class="muted">${esc(q.explain)}</p>` : ""}
+        <div class="rule-box">
+          <h3>${esc(rule.title)}</h3>
+          <div class="test">Le test : ${esc(rule.test)}</div>
+          <div class="why">${esc(rule.why)}</div>
+        </div>
+        <button class="btn btn-primary btn-block" id="nextBtn" style="margin-top:14px">${session.i + 1 >= session.ids.length ? "Voir le résultat" : "Continuer"}</button>
+      </div>`;
+  }
+
+  return `
+  <div class="view">
+    <div class="session-head">
+      <button class="icon-btn" id="quitBtn" aria-label="Quitter la séance">×</button>
+      <div class="seg-bar" aria-label="Question ${session.i + 1} sur ${total}">${segs}</div>
+      <span class="muted" style="font-size:.8rem">${session.i + 1}/${total}</span>
+    </div>
+    <p class="eyebrow">${session.mode === "defi" ? esc(session.label) : session.mode === "custom" ? "Entraînement ciblé" : "Séance du jour"}</p>
+    ${body}
+    ${fb}
+  </div>`;
+}
+
+function renderDiff(diff) {
+  return `<div class="diff" aria-label="Comparaison mot à mot">${diff.ops.map(o =>
+    o.t === "ok" ? `<span class="d-ok">${esc(o.got)}</span>`
+      : o.t === "extra" ? `<span class="d-bad">${esc(o.got)}</span>`
+      : o.t === "sub" ? `<span class="d-bad">${esc(o.got)}</span><span class="d-miss">${esc(o.exp)}</span>`
+      : `<span class="d-miss">${esc(o.exp)}</span>`
+  ).join("")}</div>
+  <p class="muted" style="margin-top:6px">${diff.errors} différence${diff.errors > 1 ? "s" : ""} sur ${diff.total} mot${diff.total > 1 ? "s" : ""}. Un mot barré suivi d'un mot rouge gras signale un remplacement ; un mot rouge seul manque.</p>`;
+}
+
+function ttsAvailable() {
+  return typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+}
+
+function speak(text) {
+  if (!ttsAvailable()) return false;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "fr-FR";
+    u.rate = state.settings.slow ? 0.72 : 0.92;
+    const voices = window.speechSynthesis.getVoices();
+    const fr = voices.find(v => /fr[-_]FR/i.test(v.lang)) || voices.find(v => /^fr/i.test(v.lang));
+    if (fr) u.voice = fr;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch { return false; }
+}
+
+function renderResults() {
+  const total = session.ids.length;
+  const pct = Math.round(100 * session.correct / total);
+  const wrongRules = [...new Set(session.answers.filter(a => !a.correct).map(a => a.rule))];
+  const today = todayStr();
+  const doneToday = state.days[today] && state.days[today].n > 0;
+  let title, msg;
+  if (pct === 100) { title = "Sans faute !"; msg = "Tout est juste. Les règles reviennent plus tard, de plus en plus espacées."; }
+  else if (pct >= 70) { title = "Solide."; msg = "Les règles ratées sont ajoutées à ta liste de révision et reviendront dès demain."; }
+  else { title = "C'est en se trompant qu'on apprend."; msg = "Les règles ratées sont ajoutées à ta liste de révision et reviendront dès demain."; }
+
+  let defiShare = "";
+  if (session.mode === "defi") {
+    defiShare = `<div class="card" style="margin-top:14px"><div class="eyebrow">Ton résultat</div>
+      <p style="margin-top:6px;font-size:1.05rem"><strong>${session.correct}/${total}</strong> au défi ${esc(String(session.seed || "").toUpperCase())}.</p>
+      <p class="muted" style="margin-top:4px">Envoie ce résultat à la personne qui t'a lancé le défi, ou crée le tien dans l'onglet Défi.</p></div>`;
+  }
+  return `
+  <div class="view">
+    <section class="card">
+      <div class="eyebrow">Séance terminée</div>
+      <h1 style="font-size:1.6rem;margin-top:4px">${title}</h1>
+      <div class="score-row" style="margin-top:10px">
+        <span class="score-big">${session.correct}/${total}</span>
+        <span class="muted">${pct} % de réussite · +${session.correct * 10} XP</span>
+      </div>
+      <p class="muted" style="margin-top:8px">${msg}</p>
+      ${defiShare}
+      ${wrongRules.length ? `<div class="rule-box" style="margin-top:14px"><h3>À revoir (${wrongRules.length})</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+          ${wrongRules.map(id => `<button class="rule-item" data-rule="${id}"><span><strong>${esc(ruleById.get(id).title)}</strong><span class="cat">${esc(ruleById.get(id).cat)}</span></span><span class="badge b-due">À revoir</span></button>`).join("")}
+        </div></div>` : `<p class="muted" style="margin-top:14px">Aucune règle à revoir : tout a été réussi.</p>`}
+      <div class="btn-row">
+        <button class="btn btn-primary btn-block" id="homeBtn">Retour à l'accueil</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+// ---------- défi ----------
+function renderDefi() {
+  const params = new URLSearchParams(location.search);
+  const incoming = params.get("defi");
+  const url = incoming ? `${location.origin}${location.pathname}?defi=${encodeURIComponent(incoming.toUpperCase())}` : "";
+  return `
+  <div class="view">
+    <h1 style="font-size:1.6rem">Défi entre amis</h1>
+    ${incoming ? `
+    <section class="card" style="border-color:var(--accent)">
+      <div class="eyebrow">Défi reçu</div>
+      <h2 style="margin-top:4px">Code ${esc(incoming.toUpperCase())}</h2>
+      <p class="muted" style="margin-top:4px">Huit questions, les mêmes pour tout le monde. Comparez vos scores.</p>
+      <button class="btn btn-accent btn-block" id="joinIncoming" style="margin-top:12px">Jouer le défi</button>
+    </section>` : ""}
+    <section class="card">
+      <h2>Lancer un défi</h2>
+      <p class="muted" style="margin-top:4px">Un tirage de 8 questions (orthographe, erreur à cliquer, dictée), figé dans un code. Le lien contient tout : aucun compte, aucun serveur.</p>
+      <button class="btn btn-accent btn-block" id="makeDefi" style="margin-top:12px">Créer mon défi</button>
+      <div id="defiOut"></div>
+    </section>
+    <section class="card">
+      <h2>Rejoindre un défi</h2>
+      <p class="muted" style="margin-top:4px">Saisis le code à 6 caractères qu'on t'a envoyé.</p>
+      <input class="code-input" id="defiCode" maxlength="8" placeholder="EX. 4K2M9A" style="margin-top:10px" aria-label="Code du défi">
+      <button class="btn btn-primary btn-block" id="joinDefi" style="margin-top:10px">Rejoindre</button>
+    </section>
+    ${url ? `<div class="link-box">${esc(url)}</div>` : ""}
+  </div>`;
+}
+
+// ---------- progrès ----------
+function renderProgress() {
+  const s = overallStats(state, RULES);
+  const cats = categoryStats(state, RULES, CATS);
+  const today = todayStr();
+  const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const maxN = Math.max(1, ...last7.map(d => (state.days[d] || {}).n || 0));
+  const due = dueRuleIds(state, RULES, today);
+  return `
+  <div class="view">
+    <h1 style="font-size:1.6rem">Progrès</h1>
+    <div class="stats-grid">
+      <div class="stat"><b>${s.accuracy === null ? "—" : s.accuracy + " %"}</b><span class="muted">Précision globale</span></div>
+      <div class="stat"><b>${s.mastered} / ${s.total}</b><span class="muted">Règles maîtrisées</span></div>
+      <div class="stat"><b>${state.streak}</b><span class="muted">Jours de série</span></div>
+      <div class="stat"><b>${state.xp || 0}</b><span class="muted">XP · niveau ${levelOf(state.xp)}</span></div>
+    </div>
+
+    <section class="card">
+      <h2>Cette semaine</h2>
+      <div class="hist" role="img" aria-label="Questions répondues par jour sur les 7 derniers jours">
+        ${last7.map(d => {
+          const n = (state.days[d] || {}).n || 0;
+          const h = Math.round(100 * n / maxN);
+          const label = ["D", "L", "M", "M", "J", "V", "S"][new Date(d + "T12:00:00").getDay()];
+          return `<div class="col"><span class="muted" style="font-size:.7rem">${n || ""}</span><div class="hbar" style="height:${Math.max(3, h)}%"></div><span class="hlabel">${label}</span></div>`;
+        }).join("")}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Par domaine</h2>
+      ${CATS.map(c => {
+        const o = cats[c];
+        const pct = o.ok + o.ko ? Math.round(100 * o.ok / (o.ok + o.ko)) : null;
+        return `<div class="cat-row">
+          <div class="level-row"><span>${esc(c)}</span><span class="muted">${pct === null ? "pas encore vu" : pct + " % · " + o.mastered + "/" + o.rules + " règles maîtrisées"}</span></div>
+          <div class="bar"><i style="width:${pct || 0}%"></i></div>
+        </div>`;
+      }).join("")}
+    </section>
+
+    <section class="card">
+      <h2>À revoir aujourd'hui (${due.length})</h2>
+      ${due.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+        ${due.map(id => `<button class="rule-item" data-rule="${id}"><span><strong>${esc(ruleById.get(id).title)}</strong><span class="cat">${esc(ruleById.get(id).cat)}</span></span><span class="badge b-due">À revoir</span></button>`).join("")}
+      </div>` : `<p class="muted" style="margin-top:6px">Rien en retard. La prochaine séance introduira de nouvelles règles.</p>`}
+    </section>
+
+    <section class="card">
+      <h2>Mes données</h2>
+      <p class="muted" style="margin-top:4px">Tout tient dans le stockage de ce navigateur. Exporte un fichier pour changer d'appareil ou garder une copie.</p>
+      <div class="btn-row">
+        <button class="btn btn-small" id="exportBtn">Exporter</button>
+        <label class="btn btn-small btn-ghost" style="cursor:pointer">Importer<input id="importFile" type="file" accept="application/json" hidden></label>
+        <button class="btn btn-small btn-ghost" id="resetBtn">Tout effacer</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+// ---------- rendu global ----------
+function render() {
+  if (session) {
+    $("#nav").style.display = "none";
+    $("#main").innerHTML = session.i >= session.ids.length ? renderResults() : renderSession();
+    bindSession();
+    return;
+  }
+  $("#nav").style.display = "";
+  renderTop();
+  const main = $("#main");
+  let html = "";
+  if (tab === "home") html = renderHome();
+  else if (tab === "rules") html = renderRules();
+  else if (tab === "defi") html = renderDefi();
+  else if (tab === "progress") html = renderProgress();
+  main.innerHTML = html;
+  bindView();
+}
+
+function setTab(name) {
+  tab = name;
+  session = null;
+  $$("#nav .tab").forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  render();
+  window.scrollTo(0, 0);
+}
+
+function bindView() {
+  if (tab === "home") {
+    const b = $("#startDay");
+    if (b) b.onclick = () => startDaySession();
+  }
+  if (tab === "rules") {
+    const inp = $("#ruleSearch");
+    if (inp) inp.oninput = e => {
+      rulesFilter.q = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const el = $("#ruleSearch");
+      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+    };
+    $$(".chip").forEach(ch => ch.onclick = () => { rulesFilter.cat = ch.dataset.cat || null; render(); });
+  }
+  if (tab === "defi") {
+    const mk = $("#makeDefi");
+    if (mk) mk.onclick = () => {
+      const code = newSeed();
+      const link = `${location.origin}${location.pathname}?defi=${code}`;
+      $("#defiOut").innerHTML = `
+        <div class="link-box" id="defiLink">${esc(link)}</div>
+        <div class="btn-row">
+          <button class="btn btn-small" id="copyDefi">Copier le lien</button>
+          <button class="btn btn-small btn-ghost" id="playDefi">Jouer maintenant</button>
+        </div>`;
+      $("#copyDefi").onclick = async () => {
+        try { await navigator.clipboard.writeText(link); toast("Lien copié."); }
+        catch { toast("Copie refusée : sélectionne le lien à la main."); }
+      };
+      $("#playDefi").onclick = () => startChallenge(code);
+    };
+    const join = $("#joinDefi");
+    if (join) join.onclick = () => {
+      const code = $("#defiCode").value.trim();
+      if (!decodeSeed(code)) { toast("Code invalide (4 à 8 caractères)."); return; }
+      history.replaceState(null, "", `?defi=${encodeURIComponent(code.toUpperCase())}`);
+      startChallenge(code.toUpperCase());
+    };
+    const inc = $("#joinIncoming");
+    if (inc) inc.onclick = () => startChallenge(new URLSearchParams(location.search).get("defi") || "");
+  }
+  if (tab === "progress") {
+    const ex = $("#exportBtn");
+    if (ex) ex.onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `plume-${todayStr()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    const imp = $("#importFile");
+    if (imp) imp.onchange = async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!data || typeof data !== "object" || !data.rules) throw new Error("format");
+        state = { ...freshState(), ...data, settings: { ...freshState().settings, ...(data.settings || {}) } };
+        save(); render(); toast("Progression importée.");
+      } catch { toast("Fichier illisible : export Plume attendu."); }
+    };
+    const rs = $("#resetBtn");
+    if (rs) rs.onclick = () => {
+      if (!confirm("Effacer toute la progression (série, XP, règles) ?")) return;
+      state = freshState(); save(); render(); toast("Progression effacée.");
+    };
+  }
+  $$("[data-rule]").forEach(b => b.onclick = () => showRule(b.dataset.rule));
+}
+
+function bindSession() {
+  if ($("#quitBtn")) $("#quitBtn").onclick = () => {
+    if (session.answers.length === 0 || confirm("Quitter la séance ? Les réponses déjà données sont enregistrées.")) {
+      session = null; setTab("home");
+    }
+  };
+  if ($("#nextBtn")) $("#nextBtn").onclick = () => nextQuestion();
+  if ($("#homeBtn")) $("#homeBtn").onclick = () => { session = null; setTab("home"); };
+  $$("[data-rule]").forEach(b => b.onclick = () => showRule(b.dataset.rule));
+  const q = current;
+  if (!q) return;
+
+  if (q.type === "qcm" && !answered) {
+    $$(".choice").forEach(b => b.onclick = () => {
+      const i = Number(b.dataset.choice);
+      session.answers[session.i] = { ...(session.answers[session.i] || {}), chosen: i };
+      recordAnswer(i === q.answer);
+    });
+  }
+  if (q.type === "clic" && !answered) {
+    $$(".word").forEach(b => b.onclick = () => {
+      const i = Number(b.dataset.word);
+      session.answers[session.i] = { ...(session.answers[session.i] || {}), chosen: i };
+      recordAnswer(i === q.bad);
+    });
+  }
+  if (q.type === "dictee") {
+    if ($("#speakBtn")) $("#speakBtn").onclick = () => {
+      if (!speak(q.text)) {
+        const fb = $("#fallbackLine");
+        fb.innerHTML = `<div class="fallback-line" id="fbLine">${esc(q.text)}</div>`;
+        setTimeout(() => { const l = $("#fbLine"); if (l) l.style.visibility = "hidden"; }, 5000);
+      }
+    };
+    if ($("#slowBtn")) $("#slowBtn").onclick = () => { state.settings.slow = !state.settings.slow; save(); render(); };
+    if ($("#checkDictee") && !answered) $("#checkDictee").onclick = () => {
+      const input = $("#dicteeInput").value;
+      const diff = diffWords(input, q.text);
+      session.answers[session.i] = { ...(session.answers[session.i] || {}), raw: input, diff };
+      recordAnswer(diff.ok, input);
+    };
+  }
+}
+
+// ---------- navigation ----------
+$$("#nav .tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// ---------- démarrage ----------
+function boot() {
+  const params = new URLSearchParams(location.search);
+  const defi = params.get("defi");
+  if (defi) { tab = "defi"; }
+  render();
+  if (defi) {
+    // garde l'écran de défi reçu pour lancer au clic
+    $$("#nav .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === "defi"));
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+}
+boot();
+
+</script>
+</body>
+</html>
