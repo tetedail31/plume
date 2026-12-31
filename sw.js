@@ -1,11 +1,11 @@
-const CACHE = "plume-v1";
+const CACHE = "plume-v2";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=1",
-  "./app.js?v=1",
-  "./core.js?v=1",
-  "./data.js?v=1",
+  "./style.css?v=2",
+  "./app.js?v=2",
+  "./core.js?v=2",
+  "./data.js?v=2",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",

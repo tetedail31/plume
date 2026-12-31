@@ -1290,9 +1290,10 @@ function renderSession() {
       <p class="eyebrow">Dictée · ${esc(ruleById.get(q.rule).cat)}</p>
       <div class="question-text" style="font-size:1.2rem;font-family:var(--sans)">${esc(q.prompt)}</div>
       <div class="btn-row" style="margin-top:12px">
-        <button class="speaker" id="speakBtn">${ttsAvailable() ? "🔊 Écouter la phrase" : "👁 Afficher la phrase 5 s"}</button>
+        <button class="speaker" id="speakBtn">${ttsAvailable() ? "🔊 Écouter la phrase" : "👁 Afficher la phrase 8 s"}</button>
         <button class="btn btn-small btn-ghost" id="slowBtn" aria-pressed="${state.settings.slow ? "true" : "false"}">Voix lente : ${state.settings.slow ? "oui" : "non"}</button>
       </div>
+      <p class="muted" style="margin-top:6px;font-size:.82rem">Rien ne sort ? Vérifie le mode silencieux de l'iPhone et le volume ; sinon la phrase s'affiche à l'écran.</p>
       <div id="fallbackLine"></div>
       <div class="dictee-box">
         <textarea id="dicteeInput" placeholder="Écris la phrase ici…" ${answered ? "disabled" : ""} aria-label="Ta dictée">${answered && last ? esc(last.raw || "") : ""}</textarea>
@@ -1350,19 +1351,68 @@ function ttsAvailable() {
   return typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 }
 
-function speak(text) {
-  if (!ttsAvailable()) return false;
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "fr-FR";
-    u.rate = state.settings.slow ? 0.72 : 0.92;
-    const voices = window.speechSynthesis.getVoices();
-    const fr = voices.find(v => /fr[-_]FR/i.test(v.lang)) || voices.find(v => /^fr/i.test(v.lang));
-    if (fr) u.voice = fr;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-    return true;
-  } catch { return false; }
+let voicesCache = [];
+let currentUtter = null; // référence conservée : sinon Chrome collecte l'énoncé et ne joue rien
+let speechTimer = null;
+
+function refreshVoices() {
+  if (!ttsAvailable()) return voicesCache;
+  try { voicesCache = window.speechSynthesis.getVoices() || []; } catch { voicesCache = []; }
+  return voicesCache;
+}
+if (ttsAvailable()) {
+  refreshVoices();
+  try { window.speechSynthesis.addEventListener("voiceschanged", refreshVoices); } catch {}
+}
+function frenchVoices() {
+  return refreshVoices().filter(v => /^fr([-_]|$)/i.test(v.lang || ""));
+}
+function pickFrenchVoice() {
+  const fr = frenchVoices();
+  return fr.find(v => /fr[-_]FR/i.test(v.lang) && v.localService) || fr.find(v => /fr[-_]FR/i.test(v.lang)) || fr[0] || null;
+}
+
+function showFallback(text, reason) {
+  const fb = $("#fallbackLine");
+  if (!fb) return;
+  const why = reason === "unsupported" ? "La synthèse vocale n'est pas disponible dans ce navigateur."
+    : reason === "no-voice" ? "Aucune voix de synthèse n'est installée sur cet appareil."
+    : "La lecture audio n'a pas démarré (voix indisponible, ou mode silencieux activé sur iPhone).";
+  fb.innerHTML = `<div class="fallback-line" id="fbLine">${esc(text)}</div>
+    <p class="muted" style="margin-top:6px">${esc(why)} La phrase reste affichée 8 secondes.</p>`;
+  const l = $("#fbLine");
+  clearTimeout(speechTimer);
+  speechTimer = setTimeout(() => { if (l) l.style.visibility = "hidden"; }, 8000);
+}
+
+function speak(text, opts = {}) {
+  if (!ttsAvailable()) { opts.onFail && opts.onFail("unsupported"); return false; }
+  const synth = window.speechSynthesis;
+  const launch = () => {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "fr-FR";
+      u.rate = state.settings.slow ? 0.72 : 0.92;
+      u.volume = 1;
+      const v = pickFrenchVoice();
+      if (v) { u.voice = v; u.lang = v.lang || "fr-FR"; }
+      currentUtter = u;
+      let started = false;
+      const guard = setTimeout(() => { if (!started) opts.onFail && opts.onFail("no-start"); }, 1800);
+      u.onstart = () => { started = true; clearTimeout(guard); opts.onStart && opts.onStart(); };
+      u.onend = () => { clearTimeout(guard); opts.onEnd && opts.onEnd(); };
+      u.onerror = e => { clearTimeout(guard); if (!started) opts.onFail && opts.onFail((e && e.error) || "error"); };
+      try { synth.resume(); } catch {}
+      synth.speak(u);
+    } catch { opts.onFail && opts.onFail("exception"); }
+  };
+  if (synth.speaking || synth.pending) {
+    try { synth.cancel(); } catch {}
+    setTimeout(launch, 80);
+  } else {
+    launch();
+  }
+  return true;
 }
 
 function renderResults() {
@@ -1485,6 +1535,14 @@ function renderProgress() {
     </section>
 
     <section class="card">
+      <h2>Voix de dictée</h2>
+      <p class="muted" id="voiceInfo" style="margin-top:4px">Vérification en cours…</p>
+      <div class="btn-row">
+        <button class="btn btn-small" id="testVoice">Tester la voix</button>
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Mes données</h2>
       <p class="muted" style="margin-top:4px">Tout tient dans le stockage de ce navigateur. Exporte un fichier pour changer d'appareil ou garder une copie.</p>
       <div class="btn-row">
@@ -1592,6 +1650,23 @@ function bindView() {
         save(); render(); toast("Progression importée.");
       } catch { toast("Fichier illisible : export Plume attendu."); }
     };
+    const vi = $("#voiceInfo");
+    const updVoice = () => {
+      if (!vi) return;
+      if (!ttsAvailable()) { vi.textContent = "La synthèse vocale n'est pas disponible dans ce navigateur : les dictées s'affichent 8 secondes."; return; }
+      const fr = frenchVoices();
+      const v = pickFrenchVoice();
+      vi.textContent = fr.length
+        ? `${fr.length} voix française${fr.length > 1 ? "s" : ""} détectée${fr.length > 1 ? "s" : ""}${v ? " — " + v.name + (v.localService ? " (locale)" : " (en ligne)") : ""}.`
+        : "Aucune voix française détectée pour l'instant : elles peuvent se charger après un premier appui, ou il faut en installer une dans le système.";
+    };
+    updVoice();
+    if (ttsAvailable()) { try { window.speechSynthesis.addEventListener("voiceschanged", updVoice); } catch {} }
+    const tv = $("#testVoice");
+    if (tv) tv.onclick = () => {
+      const ok = speak("La dictée sera lue par cette voix.", { onFail: () => { toast("Aucune voix disponible sur cet appareil : la phrase s'afficherait à l'écran."); updVoice(); } });
+      if (!ok) { toast("Synthèse vocale indisponible dans ce navigateur."); updVoice(); }
+    };
     const rs = $("#resetBtn");
     if (rs) rs.onclick = () => {
       if (!confirm("Effacer toute la progression (série, XP, règles) ?")) return;
@@ -1629,11 +1704,15 @@ function bindSession() {
   }
   if (q.type === "dictee") {
     if ($("#speakBtn")) $("#speakBtn").onclick = () => {
-      if (!speak(q.text)) {
-        const fb = $("#fallbackLine");
-        fb.innerHTML = `<div class="fallback-line" id="fbLine">${esc(q.text)}</div>`;
-        setTimeout(() => { const l = $("#fbLine"); if (l) l.style.visibility = "hidden"; }, 5000);
-      }
+      const btn = $("#speakBtn");
+      btn.disabled = true;
+      btn.textContent = "🔊 Lecture…";
+      const reset = () => { if (btn) { btn.disabled = false; btn.textContent = "🔊 Réécouter la phrase"; } };
+      const ok = speak(q.text, {
+        onEnd: reset,
+        onFail: reason => { reset(); showFallback(q.text, reason); toast("Pas de voix : la phrase s'affiche à l'écran."); }
+      });
+      if (!ok) { reset(); showFallback(q.text, "unsupported"); }
     };
     if ($("#slowBtn")) $("#slowBtn").onclick = () => { state.settings.slow = !state.settings.slow; save(); render(); };
     if ($("#checkDictee") && !answered) $("#checkDictee").onclick = () => {

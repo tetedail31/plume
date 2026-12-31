@@ -23,7 +23,7 @@ bundle = "\n".join([
 out = html
 out = out.replace('<link rel="manifest" href="./manifest.webmanifest">', '')
 out = out.replace('<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">', '')
-out = out.replace('<link rel="stylesheet" href="./style.css?v=1">', f"<style>\n{css}\n</style>")
-out = out.replace('<script type="module" src="./app.js?v=1"></script>', f"<script type=\"module\">\n{bundle}\n</script>")
+out = re.sub(r'<link rel="stylesheet" href="\./style\.css[^"]*">', lambda _: f"<style>\n{css}\n</style>", out)
+out = re.sub(r'<script type="module" src="\./app\.js[^"]*"></script>', lambda _: f"<script type=\"module\">\n{bundle}\n</script>", out)
 (root / "plume-offline.html").write_text(out, encoding="utf-8")
 print("plume-offline.html", len(out.encode("utf-8")), "octets")
